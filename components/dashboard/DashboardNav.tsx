@@ -1,7 +1,7 @@
 'use client'
 // components/dashboard/DashboardNav.tsx
 import { useState, useRef, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
 
@@ -19,6 +19,7 @@ const planColors: Record<string, string> = {
 
 export default function DashboardNav({ email, plan = 'free', venueName }: Props) {
   const router = useRouter()
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -74,6 +75,23 @@ export default function DashboardNav({ email, plan = 'free', venueName }: Props)
             </span>
           )}
         </Link>
+
+        {/* Secções principais */}
+        <div className="hidden md:flex" style={{ gap: '4px', marginLeft: 'auto', marginRight: '16px' }}>
+          {[
+            { href: '/dashboard', label: 'Eventos', active: pathname === '/dashboard' || /^\/dashboard\/(new|[0-9a-f-]{36})/.test(pathname) },
+            { href: '/dashboard/pedidos', label: 'Pedidos', active: pathname.startsWith('/dashboard/pedidos') },
+            { href: '/dashboard/calendario', label: 'Calendário', active: pathname.startsWith('/dashboard/calendario') },
+          ].map(t => (
+            <Link key={t.href} href={t.href} aria-current={t.active ? 'page' : undefined} style={{
+              padding: '7px 12px', borderRadius: '8px', fontSize: '14px', textDecoration: 'none',
+              color: t.active ? 'var(--text-primary)' : 'var(--text-secondary)',
+              background: t.active ? 'rgba(255,255,255,0.06)' : 'transparent',
+            }}>
+              {t.label}
+            </Link>
+          ))}
+        </div>
 
         {/* User menu */}
         <div ref={menuRef} style={{ position: 'relative' }}>
@@ -153,6 +171,30 @@ export default function DashboardNav({ email, plan = 'free', venueName }: Props)
                   Eventos
                 </Link>
 
+                <div className="md:hidden">
+                <Link
+                  href="/dashboard/pedidos"
+                  onClick={() => setOpen(false)}
+                  style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 12px', borderRadius: '8px', textDecoration: 'none', color: 'var(--text-secondary)', fontSize: '14px', transition: 'all 0.15s' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,255,255,0.05)'; (e.currentTarget as HTMLAnchorElement).style.color = 'var(--text-primary)' }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'transparent'; (e.currentTarget as HTMLAnchorElement).style.color = 'var(--text-secondary)' }}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/><path d="M9 4v16"/></svg>
+                  Pedidos
+                </Link>
+                </div>
+                <div className="md:hidden">
+                <Link
+                  href="/dashboard/calendario"
+                  onClick={() => setOpen(false)}
+                  style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 12px', borderRadius: '8px', textDecoration: 'none', color: 'var(--text-secondary)', fontSize: '14px', transition: 'all 0.15s' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,255,255,0.05)'; (e.currentTarget as HTMLAnchorElement).style.color = 'var(--text-primary)' }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'transparent'; (e.currentTarget as HTMLAnchorElement).style.color = 'var(--text-secondary)' }}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Calendário
+                </Link>
+                </div>
                 <Link
                   href="/dashboard/espaco"
                   onClick={() => setOpen(false)}

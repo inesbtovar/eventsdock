@@ -15,6 +15,7 @@ const FIELDS: Field[] = [
   { name: 'phone', label: 'Telefone', type: 'tel', placeholder: '+351 912 345 678' },
   { name: 'website', label: 'Site', type: 'url', placeholder: 'https://quinta.pt' },
   { name: 'capacity_max', label: 'Capacidade máxima (pessoas)', type: 'number', placeholder: '250' },
+  { name: 'max_events_per_day', label: 'Eventos em simultâneo por dia', type: 'number', placeholder: '1' },
   { name: 'address', label: 'Morada', placeholder: 'Rua da Quinta, 1', full: true },
   { name: 'city', label: 'Localidade', placeholder: 'Coimbra' },
 ]

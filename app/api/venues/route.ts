@@ -47,6 +47,7 @@ export async function PATCH(request: NextRequest) {
   if (!name) return NextResponse.json({ error: 'O nome do espaço é obrigatório.' }, { status: 400 })
 
   const capacity = Number.parseInt(String(body.capacity_max ?? ''), 10)
+  const perDay = Number.parseInt(String(body.max_events_per_day ?? ''), 10)
   const website = clean(body.website, 200)
   if (website && !/^https?:\/\//i.test(website)) {
     return NextResponse.json({ error: 'O site deve começar por http:// ou https://' }, { status: 400 })
@@ -62,6 +63,7 @@ export async function PATCH(request: NextRequest) {
       address: clean(body.address, 200),
       city: clean(body.city, 80),
       capacity_max: Number.isFinite(capacity) && capacity > 0 ? capacity : null,
+      max_events_per_day: Number.isFinite(perDay) && perDay >= 1 && perDay <= 20 ? perDay : 1,
       description: clean(body.description, 2000),
     })
     .eq('id', ctx.venue.id)

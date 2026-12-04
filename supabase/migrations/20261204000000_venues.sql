@@ -152,3 +152,5 @@ create policy "venue_members_all_guests" on guests for all
 -- os convidados. A app já não precisa delas: o RSVP público usa o service role.
 drop policy if exists "public_rsvp_guests" on guests;
 drop policy if exists "public_update_rsvp" on guests;
+drop policy if exists "public_rsvp_read" on guests;
+drop policy if exists "public_rsvp_update" on guests;

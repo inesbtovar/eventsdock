@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getVenueForUser, getVenuePlan } from '@/lib/venue'
 import DashboardNav from '@/components/dashboard/DashboardNav'
 import VenueProfileForm from './VenueProfileForm'
+import EmbedCode from './EmbedCode'
 
 export default async function VenuePage() {
   const supabase = await createClient()
@@ -24,6 +25,7 @@ export default async function VenuePage() {
           Estes dados aparecem nas propostas e nas páginas dos eventos.
         </p>
         <VenueProfileForm venue={membership.venue} canEdit={membership.role === 'owner'} />
+        <EmbedCode slug={membership.venue.slug} appUrl={process.env.NEXT_PUBLIC_APP_URL || ''} />
       </main>
     </div>
   )

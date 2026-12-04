@@ -25,6 +25,7 @@ export type Venue = {
   capacity_max: number | null
   description: string | null
   logo_url: string | null
+  max_events_per_day: number
   created_by: string
   created_at: string
 }

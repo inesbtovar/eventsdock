@@ -2,24 +2,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireVenue } from '@/lib/venue'
 import { rateLimit, getIP } from '@/lib/rate-limit'
+import { sendEmail, escapeHtml } from '@/lib/email'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 async function sendInviteEmail(to: string, venueName: string, link: string) {
-  const key = process.env.RESEND_API_KEY
-  if (!key) return false
-  const from = process.env.RESEND_FROM || 'EventsDock <onboarding@resend.dev>'
-  const { Resend } = await import('resend')
-  const resend = new Resend(key)
-  const safeVenue = venueName.replace(/[<>&"]/g, '')
-  const { error } = await resend.emails.send({
-    from,
+  const v = escapeHtml(venueName)
+  return sendEmail({
     to,
-    subject: `Convite para a equipa de ${safeVenue}`,
-    html: `<p>Olá!</p><p>Foi convidado(a) para gerir os eventos de <strong>${safeVenue}</strong> no EventsDock.</p>
-<p><a href="${link}">Aceitar convite</a></p><p>Se não esperava este email, pode ignorá-lo.</p>`,
+    subject: `Convite para a equipa de ${venueName}`,
+    html: `<p>Olá!</p><p>Foi convidado(a) para gerir os eventos de <strong>${v}</strong> no EventsDock.</p>
+<p><a href="${escapeHtml(link)}">Aceitar convite</a></p><p>Se não esperava este email, pode ignorá-lo.</p>`,
   })
-  return !error
 }
 
 export async function GET() {
