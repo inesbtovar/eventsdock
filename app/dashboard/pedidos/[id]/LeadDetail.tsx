@@ -7,6 +7,7 @@ import {
   LEAD_STATUSES, STATUS_LABEL, STATUS_COLOR, EVENT_TYPES, EVENT_TYPE_LABEL, formatDatePt, type Lead,
 } from '@/lib/leads'
 import { patchLead } from '@/lib/leads-client'
+import { formatEuros, PROPOSAL_STATUS_COLOR, PROPOSAL_STATUS_LABEL, type Proposal } from '@/lib/proposals'
 
 const inputStyle = { width: '100%', borderRadius: '9px', padding: '10px 12px', fontSize: '14px', boxSizing: 'border-box' } as const
 const labelStyle = { display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '6px' } as const
@@ -25,7 +26,7 @@ function waLink(phone: string, name: string) {
   return `https://wa.me/${intl}?text=${encodeURIComponent(`Olá ${name.split(' ')[0]}, obrigado pelo seu pedido!`)}`
 }
 
-export default function LeadDetail({ lead: initial }: { lead: Lead }) {
+export default function LeadDetail({ lead: initial, proposals }: { lead: Lead; proposals: Proposal[] }) {
   const router = useRouter()
   const [lead, setLead] = useState(initial)
   const [saving, setSaving] = useState(false)
@@ -64,6 +65,19 @@ export default function LeadDetail({ lead: initial }: { lead: Lead }) {
     router.push(`/dashboard/${data.eventId}`)
   }
 
+  async function newProposal() {
+    setConverting(true)
+    const res = await fetch('/api/proposals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lead_id: lead.id }),
+    })
+    const data = await res.json().catch(() => ({}))
+    setConverting(false)
+    if (!res.ok) { toast.error(data.error || 'Erro ao criar proposta.'); return }
+    router.push(`/dashboard/propostas/${data.id}`)
+  }
+
   async function remove() {
     if (!confirm('Apagar este pedido? Esta ação não pode ser desfeita.')) return
     const res = await fetch(`/api/leads?id=${encodeURIComponent(lead.id)}`, { method: 'DELETE' })
@@ -96,6 +110,21 @@ export default function LeadDetail({ lead: initial }: { lead: Lead }) {
           )}
         </div>
       </div>
+
+      <section className="glass" style={{ borderRadius: '14px', padding: '18px 20px', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: proposals.length ? '10px' : 0 }}>
+          <div style={{ ...labelStyle, marginBottom: 0 }}>Propostas</div>
+          <button onClick={newProposal} disabled={converting} style={{ ...ghostBtn, padding: '6px 12px', fontSize: '13px' }}>+ Criar proposta</button>
+        </div>
+        {proposals.map(pr => (
+          <Link key={pr.id} href={`/dashboard/propostas/${pr.id}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '10px 0', borderTop: '1px solid var(--border-subtle)', textDecoration: 'none' }}>
+            <span style={{ color: 'var(--text-primary)', fontSize: '14px' }}>{pr.title}</span>
+            <span style={{ fontSize: '13px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+              {formatEuros(pr.total_cents)} · <span style={{ color: PROPOSAL_STATUS_COLOR[pr.status] }}>{PROPOSAL_STATUS_LABEL[pr.status]}</span>
+            </span>
+          </Link>
+        ))}
+      </section>
 
       {lead.message && (
         <div className="glass" style={{ borderRadius: '14px', padding: '18px 20px', marginBottom: '20px' }}>

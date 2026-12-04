@@ -5,6 +5,7 @@ import { getVenueForUser, getVenuePlan } from '@/lib/venue'
 import DashboardNav from '@/components/dashboard/DashboardNav'
 import LeadDetail from './LeadDetail'
 import type { Lead } from '@/lib/leads'
+import type { Proposal } from '@/lib/proposals'
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -22,12 +23,15 @@ export default async function LeadPage({ params }: Props) {
   if (!lead) notFound()
 
   const plan = await getVenuePlan(venue)
+  const { data: proposals } = await supabase
+    .from('proposals').select('*').eq('lead_id', lead.id).eq('venue_id', venue.id)
+    .order('created_at', { ascending: false })
 
   return (
     <div className="min-h-screen grid-bg" style={{ background: 'var(--navy)', fontFamily: 'var(--font-body)' }}>
       <DashboardNav email={user.email ?? ''} plan={plan} venueName={venue.name} />
       <main className="max-w-4xl mx-auto px-6 py-10">
-        <LeadDetail lead={lead} />
+        <LeadDetail lead={lead} proposals={(proposals ?? []) as Proposal[]} />
       </main>
     </div>
   )
