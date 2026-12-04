@@ -11,9 +11,46 @@ export type TemplateConfig = {
   accentColor?: string
 }
 
+export type VenueRole = 'owner' | 'staff'
+
+export type Venue = {
+  id: string
+  name: string
+  slug: string
+  email: string | null
+  phone: string | null
+  website: string | null
+  address: string | null
+  city: string | null
+  capacity_max: number | null
+  description: string | null
+  logo_url: string | null
+  created_by: string
+  created_at: string
+}
+
+export type VenueMember = {
+  venue_id: string
+  user_id: string
+  role: VenueRole
+  email: string | null
+  created_at: string
+}
+
+export type VenueInvite = {
+  id: string
+  venue_id: string
+  email: string
+  role: VenueRole
+  token: string
+  created_at: string
+  accepted_at: string | null
+}
+
 export type Event = {
   id: string
   user_id: string
+  venue_id: string | null
   name: string
   slug: string
   date: string | null

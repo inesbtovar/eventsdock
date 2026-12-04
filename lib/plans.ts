@@ -1,5 +1,5 @@
 // lib/plans.ts
-import { createClient } from '@/lib/supabase/server'
+import { requireVenue, getVenuePlan } from '@/lib/venue'
 
 export const PLAN_LIMITS = {
   free: {
@@ -31,25 +31,16 @@ export function getLimits(plan: string) {
   return PLAN_LIMITS[plan as Plan] ?? PLAN_LIMITS.free
 }
 
-// Async version: checks DB for current guest count and returns { allowed, reason }
+// Verifica na BD se o evento ainda aceita convidados no plano do espaço
 export async function canAddGuest(eventId: string): Promise<{ allowed: boolean; reason?: string }> {
-  const supabase = await createClient()
+  const ctx = await requireVenue()
+  if (!ctx) return { allowed: false, reason: 'Unauthorized' }
 
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { allowed: false, reason: 'Unauthorized' }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('plan')
-    .eq('id', user.id)
-    .single()
-
-  const plan = profile?.plan ?? 'free'
+  const plan = await getVenuePlan(ctx.venue)
   const limits = getLimits(plan)
-
   if (limits.guests === Infinity) return { allowed: true }
 
-  const { count } = await supabase
+  const { count } = await ctx.supabase
     .from('guests')
     .select('id', { count: 'exact', head: true })
     .eq('event_id', eventId)
@@ -57,42 +48,31 @@ export async function canAddGuest(eventId: string): Promise<{ allowed: boolean; 
   if ((count ?? 0) >= limits.guests) {
     return {
       allowed: false,
-      reason: `Your ${plan} plan allows up to ${limits.guests} guests per event. Upgrade to add more.`,
+      reason: `O plano ${plan} permite até ${limits.guests} convidados por evento. Faça upgrade para adicionar mais.`,
     }
   }
-
   return { allowed: true }
 }
 
-// Async version: checks DB for current event count and returns { allowed, reason }
+// Verifica na BD se o espaço ainda pode criar eventos no seu plano
 export async function canAddEvent(): Promise<{ allowed: boolean; reason?: string }> {
-  const supabase = await createClient()
+  const ctx = await requireVenue()
+  if (!ctx) return { allowed: false, reason: 'Unauthorized' }
 
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { allowed: false, reason: 'Unauthorized' }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('plan')
-    .eq('id', user.id)
-    .single()
-
-  const plan = profile?.plan ?? 'free'
+  const plan = await getVenuePlan(ctx.venue)
   const limits = getLimits(plan)
-
   if (limits.events === Infinity) return { allowed: true }
 
-  const { count } = await supabase
+  const { count } = await ctx.supabase
     .from('events')
     .select('id', { count: 'exact', head: true })
-    .eq('user_id', user.id)
+    .eq('venue_id', ctx.venue.id)
 
   if ((count ?? 0) >= limits.events) {
     return {
       allowed: false,
-      reason: `Your ${plan} plan allows up to ${limits.events} event${limits.events === 1 ? '' : 's'}. Upgrade to create more.`,
+      reason: `O plano ${plan} permite até ${limits.events} evento${limits.events === 1 ? '' : 's'}. Faça upgrade para criar mais.`,
     }
   }
-
   return { allowed: true }
 }

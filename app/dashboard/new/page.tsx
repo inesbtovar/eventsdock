@@ -30,7 +30,7 @@ export default function NewEventPage() {
     const data = await res.json()
 
     if (!res.ok) {
-      setError(data.error || 'Something went wrong')
+      setError(data.error || 'Algo correu mal.')
       setLoading(false)
       // If plan limit, give them a nudge to upgrade
       if (data.code === 'PLAN_LIMIT') {
@@ -51,25 +51,25 @@ export default function NewEventPage() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <polyline points="15 18 9 12 15 6"/>
             </svg>
-            Dashboard
+            Eventos
           </Link>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '26px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-0.5px', marginBottom: '6px' }}>
-            New event
+            Novo evento
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', fontWeight: '300' }}>
-            Fill in the details to get started
+            Casamento, batizado, jantar de empresa...
           </p>
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-              Event name *
+              Nome do evento *
             </label>
             <input
               name="name"
               required
-              placeholder="Ana & João's Wedding"
+              placeholder="Casamento Ana & João"
               className="input-dark"
               style={{ borderRadius: '9px', padding: '11px 14px', fontSize: '14px' }}
             />
@@ -78,7 +78,7 @@ export default function NewEventPage() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-                Date & time
+                Data e hora
               </label>
               <input
                 name="date"
@@ -89,11 +89,11 @@ export default function NewEventPage() {
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-                Location
+                Local
               </label>
               <input
                 name="location"
-                placeholder="Quinta da Serra, Sintra"
+                placeholder="Salão principal (vazio = nome do espaço)"
                 className="input-dark"
                 style={{ borderRadius: '9px', padding: '11px 14px', fontSize: '14px', width: '100%', boxSizing: 'border-box' }}
               />
@@ -102,12 +102,12 @@ export default function NewEventPage() {
 
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-              Description / message
+              Descrição / mensagem
             </label>
             <textarea
               name="description"
               rows={3}
-              placeholder="Join us to celebrate..."
+              placeholder="Venha celebrar connosco..."
               className="input-dark"
               style={{ borderRadius: '9px', padding: '11px 14px', fontSize: '14px', resize: 'none', width: '100%', boxSizing: 'border-box' }}
             />
@@ -119,9 +119,9 @@ export default function NewEventPage() {
               borderRadius: '9px', padding: '12px 14px', fontSize: '13px', color: '#f87171',
             }}>
               {error}
-              {error.includes('Upgrade') && (
+              {error.includes('upgrade') && (
                 <Link href="/pricing" style={{ display: 'block', marginTop: '6px', color: 'var(--teal)', fontWeight: '600', textDecoration: 'none' }}>
-                  View upgrade options →
+                  Ver planos →
                 </Link>
               )}
             </div>
@@ -133,7 +133,7 @@ export default function NewEventPage() {
               onClick={() => router.back()}
               style={{ flex: 1, background: 'transparent', border: '1px solid var(--border)', color: 'var(--text-secondary)', padding: '12px', borderRadius: '9px', fontSize: '14px', cursor: 'pointer', fontFamily: 'var(--font-body)' }}
             >
-              Cancel
+              Cancelar
             </button>
             <button
               type="submit"
@@ -141,7 +141,7 @@ export default function NewEventPage() {
               className="btn-primary"
               style={{ flex: 2, padding: '12px', borderRadius: '9px', fontSize: '14px', opacity: loading ? 0.7 : 1 }}
             >
-              {loading ? 'Creating...' : 'Create event →'}
+              {loading ? 'A criar...' : 'Criar evento →'}
             </button>
           </div>
         </form>

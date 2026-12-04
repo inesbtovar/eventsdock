@@ -1,14 +1,15 @@
 // app/api/guests/import-mapped/route.ts
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
+import { requireVenue, getVenuePlan } from '@/lib/venue'
 import { getLimits } from '@/lib/plans'
 import { nanoid } from 'nanoid'
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const ctx = await requireVenue()
+    if (!ctx) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const { supabase, venue } = ctx
 
     const body = await request.json()
     const { eventId, guests: rawGuests } = body
@@ -19,13 +20,11 @@ export async function POST(request: NextRequest) {
 
     // Verify ownership
     const { data: event } = await supabase
-      .from('events').select('id').eq('id', eventId).eq('user_id', user.id).single()
+      .from('events').select('id').eq('id', eventId).eq('venue_id', venue.id).single()
     if (!event) return NextResponse.json({ error: 'Event not found' }, { status: 404 })
 
     // ── Enforce plan guest limit ────────────────────────────────────────
-    const { data: profile } = await supabase
-      .from('profiles').select('plan').eq('id', user.id).single()
-    const plan = profile?.plan ?? 'free'
+    const plan = await getVenuePlan(venue)
     const limits = getLimits(plan)
 
     // Check guest import feature flag

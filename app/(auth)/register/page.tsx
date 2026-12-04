@@ -1,13 +1,19 @@
 'use client'
 // app/(auth)/register/page.tsx
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
+import { getSafeRedirect } from '@/lib/utils'
 
 export default function RegisterPage() {
   const router = useRouter()
   const [email, setEmail] = useState('')
+  // Pré-preenche o email quando vem de um convite (?email=)
+  useEffect(() => {
+    const fromInvite = new URLSearchParams(window.location.search).get('email')
+    if (fromInvite) setEmail(fromInvite)
+  }, [])
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -17,13 +23,13 @@ export default function RegisterPage() {
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-    if (password !== confirmPassword) { setError('Passwords do not match'); return }
-    if (password.length < 6) { setError('Password must be at least 6 characters'); return }
+    if (password !== confirmPassword) { setError('As palavras-passe não coincidem.'); return }
+    if (password.length < 6) { setError('A palavra-passe deve ter pelo menos 6 caracteres.'); return }
     setLoading(true)
     const supabase = createClient()
     const { error } = await supabase.auth.signUp({
       email, password,
-      options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+      options: { emailRedirectTo: `${window.location.origin}${getSafeRedirect('/onboarding')}` },
     })
     if (error) { setError(error.message); setLoading(false) }
     else setDone(true)
@@ -34,12 +40,12 @@ export default function RegisterPage() {
       <div className="min-h-screen grid-bg" style={{ background: 'var(--navy)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
         <div className="animate-fade-up glass" style={{ borderRadius: '20px', padding: '48px', textAlign: 'center', maxWidth: '400px', width: '100%' }}>
           <div style={{ fontSize: '48px', marginBottom: '20px' }}>📬</div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '12px' }}>Check your email</h1>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '12px' }}>Confirme o seu email</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', fontFamily: 'var(--font-body)', lineHeight: '1.6', fontWeight: '300' }}>
-            We sent a confirmation link to <span style={{ color: 'var(--teal)', fontWeight: '500' }}>{email}</span>. Click it to activate your account.
+            Enviámos um link de confirmação para <span style={{ color: 'var(--teal)', fontWeight: '500' }}>{email}</span>. Clique nele para ativar a conta.
           </p>
           <Link href="/login" style={{ display: 'inline-block', marginTop: '28px', color: 'var(--teal)', fontSize: '14px', fontFamily: 'var(--font-body)', fontWeight: '500', textDecoration: 'none' }}>
-            Back to sign in →
+            Voltar a entrar →
           </Link>
         </div>
       </div>
@@ -65,16 +71,16 @@ export default function RegisterPage() {
             <span style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-0.5px' }}>EventsDock</span>
           </Link>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', fontFamily: 'var(--font-body)', marginTop: '12px', fontWeight: '300' }}>
-            Create your free account
+            Crie a conta do seu espaço
           </p>
         </div>
 
         <div className="glass" style={{ borderRadius: '20px', padding: '36px' }}>
           <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             {[
-              { label: 'EMAIL', type: 'email', value: email, onChange: setEmail, placeholder: 'you@example.com', autoComplete: 'email' },
-              { label: 'PASSWORD', type: 'password', value: password, onChange: setPassword, placeholder: 'At least 6 characters', autoComplete: 'new-password' },
-              { label: 'CONFIRM PASSWORD', type: 'password', value: confirmPassword, onChange: setConfirmPassword, placeholder: 'Repeat your password', autoComplete: 'new-password' },
+              { label: 'EMAIL', type: 'email', value: email, onChange: setEmail, placeholder: 'nome@quinta.pt', autoComplete: 'email' },
+              { label: 'PALAVRA-PASSE', type: 'password', value: password, onChange: setPassword, placeholder: 'Pelo menos 6 caracteres', autoComplete: 'new-password' },
+              { label: 'CONFIRMAR PALAVRA-PASSE', type: 'password', value: confirmPassword, onChange: setConfirmPassword, placeholder: 'Repita a palavra-passe', autoComplete: 'new-password' },
             ].map(f => (
               <div key={f.label}>
                 <label style={{ display: 'block', fontSize: '13px', fontFamily: 'var(--font-body)', fontWeight: '500', color: 'var(--text-secondary)', marginBottom: '8px', letterSpacing: '0.02em' }}>
@@ -105,19 +111,19 @@ export default function RegisterPage() {
               className="btn-primary"
               style={{ padding: '14px', borderRadius: '10px', fontSize: '15px', marginTop: '4px', opacity: loading ? 0.6 : 1 }}
             >
-              {loading ? 'Creating account...' : 'Get started free'}
+              {loading ? 'A criar conta...' : 'Criar conta'}
             </button>
           </form>
 
           <p style={{ fontSize: '12px', color: 'var(--text-muted)', textAlign: 'center', marginTop: '16px', fontFamily: 'var(--font-body)' }}>
-            By registering you agree to our terms of service.
+            Ao registar-se aceita os termos de serviço.
           </p>
         </div>
 
         <p style={{ textAlign: 'center', fontSize: '14px', color: 'var(--text-secondary)', fontFamily: 'var(--font-body)', marginTop: '24px', fontWeight: '300' }}>
-          Already have an account?{' '}
+          Já tem conta?{' '}
           <Link href="/login" style={{ color: 'var(--teal)', fontWeight: '500', textDecoration: 'none' }}>
-            Sign in
+            Entrar
           </Link>
         </p>
       </div>

@@ -1,14 +1,15 @@
 // app/api/guests/import/route.ts
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/server'
+import { requireVenue } from '@/lib/venue'
 import ExcelJS from 'exceljs'
 import { nanoid } from 'nanoid'
 import { canAddGuest } from '@/lib/plans'
 
 export async function POST(request: NextRequest) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const ctx = await requireVenue()
+  if (!ctx) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { supabase, venue } = ctx
 
   let formData: FormData
   try {
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
     .from('events')
     .select('id')
     .eq('id', eventId)
-    .eq('user_id', user.id)
+    .eq('venue_id', venue.id)
     .single()
   if (!event) return NextResponse.json({ error: 'Event not found' }, { status: 404 })
 

@@ -1,6 +1,7 @@
 // app/dashboard/[eventId]/analytics/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
+import { getVenueForUser, getVenuePlan } from '@/lib/venue'
 import Link from 'next/link'
 import { getLimits } from '@/lib/plans'
 
@@ -11,15 +12,15 @@ export default async function AnalyticsPage({ params }: Props) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  const membership = await getVenueForUser(supabase, user.id)
+  if (!membership) redirect('/onboarding')
 
   // Check plan — analytics is Starter+
-  const { data: profile } = await supabase
-    .from('profiles').select('plan').eq('id', user.id).single()
-  const plan = profile?.plan ?? 'free'
+  const plan = await getVenuePlan(membership.venue)
   const limits = getLimits(plan)
 
   const { data: event } = await supabase
-    .from('events').select('*').eq('id', eventId).eq('user_id', user.id).single()
+    .from('events').select('*').eq('id', eventId).eq('venue_id', membership?.venue.id ?? '').single()
   if (!event) notFound()
 
   const { data: guests } = await supabase

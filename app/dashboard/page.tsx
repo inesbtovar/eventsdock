@@ -3,31 +3,28 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import DashboardNav from '@/components/dashboard/DashboardNav'
+import { getVenueForUser, getVenuePlan } from '@/lib/venue'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  const membership = await getVenueForUser(supabase, user.id)
+  if (!membership) redirect('/onboarding')
+  const { venue } = membership
 
   const { data: events } = await supabase
     .from('events')
     .select('*, guests(count)')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
+    .eq('venue_id', venue.id)
+    .order('date', { ascending: true, nullsFirst: false })
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('plan')
-    .eq('id', user.id)
-    .single()
-
-  const plan = profile?.plan ?? 'free'
-  const firstName = user.email?.split('@')[0] ?? 'there'
+  const plan = await getVenuePlan(venue)
 
   return (
     <div className="min-h-screen grid-bg" style={{ background: 'var(--navy)', fontFamily: 'var(--font-body)' }}>
 
-      <DashboardNav email={user.email ?? ''} plan={plan} />
+      <DashboardNav email={user.email ?? ''} plan={plan} venueName={venue.name} />
 
       <main className="max-w-5xl mx-auto px-6 py-10">
 
@@ -35,12 +32,12 @@ export default async function DashboardPage() {
         <div className="animate-fade-up flex items-start justify-between mb-10">
           <div>
             <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-1px', marginBottom: '6px' }}>
-              Hello, {firstName} 👋
+              {venue.name}
             </h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', fontWeight: '300' }}>
               {events && events.length > 0
-                ? `You have ${events.length} event${events.length === 1 ? '' : 's'}`
-                : 'Create your first event to get started'}
+                ? `${events.length} evento${events.length === 1 ? '' : 's'}`
+                : 'Crie o primeiro evento do espaço'}
             </p>
           </div>
           <Link href="/dashboard/new" className="btn-primary" style={{
@@ -48,7 +45,7 @@ export default async function DashboardPage() {
             display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none',
           }}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            New event
+            Novo evento
           </Link>
         </div>
 
@@ -72,7 +69,7 @@ export default async function DashboardPage() {
                       </h3>
                       {event.date && (
                         <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginBottom: '2px', fontWeight: '300' }}>
-                          {new Date(event.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                          {new Date(event.date).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })}
                         </p>
                       )}
                       {event.location && (
@@ -88,7 +85,7 @@ export default async function DashboardPage() {
                       color: event.is_published ? 'var(--green)' : 'var(--teal)',
                       border: `1px solid ${event.is_published ? 'rgba(6,214,160,0.3)' : 'var(--border)'}`,
                     }}>
-                      {event.is_published ? 'Live' : 'Draft'}
+                      {event.is_published ? 'Publicado' : 'Rascunho'}
                     </span>
                   </div>
 
@@ -98,10 +95,10 @@ export default async function DashboardPage() {
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
                       </svg>
-                      {guestCount} {guestCount === 1 ? 'guest' : 'guests'}
+                      {guestCount} {guestCount === 1 ? 'convidado' : 'convidados'}
                     </div>
                     <span style={{ color: 'var(--text-muted)', fontSize: '12px', textTransform: 'capitalize' }}>
-                      {event.template} template
+                      modelo {event.template}
                     </span>
                   </div>
                 </Link>
@@ -124,16 +121,16 @@ export default async function DashboardPage() {
               </svg>
             </div>
             <h3 style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)', fontWeight: '700', fontSize: '18px', marginBottom: '8px' }}>
-              No events yet
+              Ainda não há eventos
             </h3>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '28px', fontWeight: '300' }}>
-              Create your first event and start inviting guests
+              Crie o primeiro evento e comece a convidar
             </p>
             <Link href="/dashboard/new" className="btn-primary" style={{
               padding: '12px 28px', borderRadius: '9px', fontSize: '14px',
               display: 'inline-block', textDecoration: 'none',
             }}>
-              Create event
+              Criar evento
             </Link>
           </div>
         )}

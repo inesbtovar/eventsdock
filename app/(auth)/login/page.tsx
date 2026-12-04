@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
+import { getSafeRedirect } from '@/lib/utils'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -18,8 +19,8 @@ export default function LoginPage() {
     setError('')
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) { setError(error.message); setLoading(false) }
-    else { router.push('/dashboard'); router.refresh() }
+    if (error) { setError('Email ou palavra-passe incorretos.'); setLoading(false) }
+    else { router.push(getSafeRedirect()); router.refresh() }
   }
 
   return (
@@ -42,7 +43,7 @@ export default function LoginPage() {
             <span style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-0.5px' }}>EventsDock</span>
           </Link>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', fontFamily: 'var(--font-body)', marginTop: '12px', fontWeight: '300' }}>
-            Welcome back
+            Bem-vindo de volta
           </p>
         </div>
 
@@ -57,7 +58,7 @@ export default function LoginPage() {
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                placeholder="you@example.com"
+                placeholder="nome@quinta.pt"
                 required
                 autoComplete="email"
                 className="input-dark"
@@ -67,7 +68,7 @@ export default function LoginPage() {
 
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontFamily: 'var(--font-body)', fontWeight: '500', color: 'var(--text-secondary)', marginBottom: '8px', letterSpacing: '0.02em' }}>
-                PASSWORD
+                PALAVRA-PASSE
               </label>
               <input
                 type="password"
@@ -93,15 +94,15 @@ export default function LoginPage() {
               className="btn-primary"
               style={{ padding: '14px', borderRadius: '10px', fontSize: '15px', opacity: loading ? 0.6 : 1 }}
             >
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? 'A entrar...' : 'Entrar'}
             </button>
           </form>
         </div>
 
         <p style={{ textAlign: 'center', fontSize: '14px', color: 'var(--text-secondary)', fontFamily: 'var(--font-body)', marginTop: '24px', fontWeight: '300' }}>
-          No account?{' '}
+          Ainda não tem conta?{' '}
           <Link href="/register" style={{ color: 'var(--teal)', fontWeight: '500', textDecoration: 'none' }}>
-            Create one free
+            Criar conta
           </Link>
         </p>
       </div>

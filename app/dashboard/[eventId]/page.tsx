@@ -1,6 +1,7 @@
 // app/dashboard/[eventId]/page.tsx
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
+import { getVenueForUser } from '@/lib/venue'
 import Link from 'next/link'
 import GuestTable from '@/components/dashboard/GuestTable'
 import GuestImport from '@/components/dashboard/GuestImport'
@@ -12,9 +13,11 @@ export default async function EventPage({ params }: Props) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
+  const membership = await getVenueForUser(supabase, user.id)
+  if (!membership) redirect('/onboarding')
 
   const { data: event } = await supabase
-    .from('events').select('*').eq('id', eventId).eq('user_id', user.id).single()
+    .from('events').select('*').eq('id', eventId).eq('venue_id', membership?.venue.id ?? '').single()
   if (!event) notFound()
 
   const { data: guests } = await supabase

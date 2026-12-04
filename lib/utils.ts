@@ -77,3 +77,10 @@ export function statusColor(status: string): string {
   }
   return map[status] ?? 'bg-stone-100 text-stone-500'
 }
+
+// Lê ?redirectTo= da URL atual e só aceita caminhos internos (evita open redirect)
+export function getSafeRedirect(fallback = '/dashboard'): string {
+  if (typeof window === 'undefined') return fallback
+  const to = new URLSearchParams(window.location.search).get('redirectTo') || ''
+  return /^\/(?![/\\])/.test(to) ? to : fallback
+}
