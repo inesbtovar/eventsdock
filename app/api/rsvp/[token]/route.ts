@@ -33,8 +33,8 @@ export async function GET(request: NextRequest, { params }: Params) {
   const { data: guest, error } = await admin
     .from('guests')
     .select(`
-      id, name, rsvp_status, plus_one, plus_one_name, dietary, responded_at, event_id,
-      events ( id, name, slug, date, location, description, template, template_config, cover_image, is_published )
+      id, name, rsvp_status, plus_one, plus_one_name, dietary, responded_at, event_id, menu_choice, plus_one_menu_choice,
+      events ( id, name, slug, date, location, description, template, template_config, cover_image, is_published, menu_options )
     `)
     .eq('rsvp_token', token)
     .single()
@@ -68,16 +68,21 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
   }
 
-  const { status, plusOneName, dietary, notes } = body
+  const { status, plusOneName, dietary, notes, menuChoice, plusOneMenuChoice } = body
   if (!['confirmed', 'declined'].includes(status)) {
     return NextResponse.json({ error: 'Status must be "confirmed" or "declined"' }, { status: 400 })
   }
 
   const admin = createAdminClient()
   const { data: existing } = await admin
-    .from('guests').select('id').eq('rsvp_token', token).single()
+    .from('guests').select('id, plus_one, events ( menu_options )').eq('rsvp_token', token).single()
 
   if (!existing) return NextResponse.json(INVALID_LINK, { status: 404 })
+
+  // Só aceita pratos que existem nas opções do evento
+  const options: string[] = Array.isArray((existing.events as any)?.menu_options) ? (existing.events as any).menu_options : []
+  const pick = (v: unknown) => (typeof v === 'string' && options.includes(v) ? v : null)
+  const confirmed = status === 'confirmed'
 
   const { data, error } = await admin
     .from('guests')
@@ -86,6 +91,8 @@ export async function POST(request: NextRequest, { params }: Params) {
       plus_one_name: sanitize(plusOneName, 100),
       dietary: sanitize(dietary, 200),
       notes: sanitize(notes, 500),
+      menu_choice: confirmed ? pick(menuChoice) : null,
+      plus_one_menu_choice: confirmed && existing.plus_one ? pick(plusOneMenuChoice) : null,
       responded_at: new Date().toISOString(),
     })
     .eq('rsvp_token', token)
