@@ -33,7 +33,7 @@ export default async function SeatingPage({ params }: Props) {
       <div className="no-print"><DashboardNav email={user.email ?? ''} plan={plan} venueName={venue.name} /></div>
       <main className="max-w-6xl mx-auto px-6 py-8">
         <EventTabs eventId={event.id} eventName={event.name} active="mesas" />
-        <SeatingPlanner eventId={event.id} initialTables={(tables ?? []) as EventTable[]} initialGuests={(guests ?? []) as SeatGuest[]} />
+        <SeatingPlanner scope={{ eventId: event.id }} initialTables={(tables ?? []) as EventTable[]} initialGuests={(guests ?? []) as SeatGuest[]} />
       </main>
     </div>
   )

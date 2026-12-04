@@ -1,16 +1,24 @@
 'use client'
 // app/dashboard/[eventId]/mesas/SeatingPlanner.tsx — distribuir convidados pelas mesas
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { seatsFor, type EventTable, type SeatGuest } from '@/lib/event-tools'
 
-type Props = { eventId: string; initialTables: EventTable[]; initialGuests: SeatGuest[] }
+type Props = {
+  initialTables: EventTable[]
+  initialGuests: SeatGuest[]
+  /** Equipa: /api/events/tables + { eventId }. Portal dos noivos: /api/portal/tables + { token }. */
+  endpoint?: string
+  scope: Record<string, string>
+  /** Avisa o componente pai quando mesas ou lugares mudam (portal dos noivos). */
+  onChange?: (tables: EventTable[], guests: SeatGuest[]) => void
+}
 
 const card: React.CSSProperties = { borderRadius: '16px', padding: '18px' }
 const label: React.CSSProperties = { fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }
 
-async function api(method: 'POST' | 'PATCH', body: Record<string, unknown>) {
-  const res = await fetch('/api/events/tables', {
+async function api(endpoint: string, method: 'POST' | 'PATCH', body: Record<string, unknown>) {
+  const res = await fetch(endpoint, {
     method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   })
   const data = await res.json().catch(() => ({}))
@@ -23,12 +31,15 @@ function guestLabel(g: SeatGuest) {
   return `${g.name}${extra}`
 }
 
-export default function SeatingPlanner({ eventId, initialTables, initialGuests }: Props) {
+export default function SeatingPlanner({ initialTables, initialGuests, endpoint = '/api/events/tables', scope, onChange }: Props) {
   const [tables, setTables] = useState(initialTables)
   const [guests, setGuests] = useState(initialGuests)
   const [newCount, setNewCount] = useState('1')
   const [newSeats, setNewSeats] = useState('10')
   const [busy, setBusy] = useState(false)
+  const onChangeRef = useRef(onChange)
+  useEffect(() => { onChangeRef.current = onChange })
+  useEffect(() => { onChangeRef.current?.(tables, guests) }, [tables, guests])
 
   const byTable = useMemo(() => {
     const map = new Map<string, SeatGuest[]>()
@@ -43,7 +54,7 @@ export default function SeatingPlanner({ eventId, initialTables, initialGuests }
   async function addTables() {
     setBusy(true)
     try {
-      const data = await api('POST', { eventId, count: newCount, seats: newSeats })
+      const data = await api(endpoint, 'POST', { ...scope, count: newCount, seats: newSeats })
       setTables(ts => [...ts, ...data.tables])
       toast.success(data.tables.length === 1 ? 'Mesa criada.' : `${data.tables.length} mesas criadas.`)
     } catch (e) { toast.error((e as Error).message) } finally { setBusy(false) }
@@ -53,7 +64,7 @@ export default function SeatingPlanner({ eventId, initialTables, initialGuests }
     const next = { ...t, ...patch }
     if (next.name === t.name && next.seats === t.seats) return
     try {
-      const data = await api('PATCH', { eventId, kind: 'table', id: t.id, name: next.name, seats: next.seats })
+      const data = await api(endpoint, 'PATCH', { ...scope, kind: 'table', id: t.id, name: next.name, seats: next.seats })
       setTables(ts => ts.map(x => (x.id === t.id ? data.table : x)))
     } catch (e) { toast.error((e as Error).message) }
   }
@@ -61,7 +72,7 @@ export default function SeatingPlanner({ eventId, initialTables, initialGuests }
   async function removeTable(t: EventTable) {
     const n = (byTable.get(t.id) ?? []).length
     if (n && !confirm(`Apagar "${t.name}"? Os ${n} convidados ficam sem mesa.`)) return
-    const res = await fetch(`/api/events/tables?eventId=${eventId}&id=${t.id}`, { method: 'DELETE' })
+    const res = await fetch(`${endpoint}?${new URLSearchParams({ ...scope, id: t.id })}`, { method: 'DELETE' })
     if (!res.ok) return toast.error('Não foi possível apagar.')
     setTables(ts => ts.filter(x => x.id !== t.id))
     setGuests(gs => gs.map(g => (g.table_id === t.id ? { ...g, table_id: null } : g)))
@@ -75,7 +86,7 @@ export default function SeatingPlanner({ eventId, initialTables, initialGuests }
       if (t && used(tableId) + seatsFor(guest) > t.seats) toast(`${t.name} fica acima da lotação.`, { icon: '⚠️' })
     }
     setGuests(gs => gs.map(g => (g.id === guestId ? { ...g, table_id: tableId } : g)))
-    try { await api('PATCH', { eventId, kind: 'seat', guestId, tableId }) }
+    try { await api(endpoint, 'PATCH', { ...scope, kind: 'seat', guestId, tableId }) }
     catch (e) {
       toast.error((e as Error).message)
       setGuests(gs => gs.map(g => (g.id === guestId ? { ...g, table_id: guest.table_id } : g)))

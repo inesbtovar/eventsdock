@@ -13,7 +13,8 @@ export default async function PublicEventPage({ params }: Props) {
 
   const { data: event } = await admin
     .from('events')
-    .select('*')
+    // Colunas explícitas: nunca enviar para a página pública o link dos noivos (couple_token).
+    .select('id, user_id, venue_id, name, slug, date, location, description, template, template_config, cover_image, is_published, created_at')
     .eq('slug', slug)
     .eq('is_published', true)
     .single()

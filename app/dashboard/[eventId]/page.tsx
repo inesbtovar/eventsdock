@@ -5,6 +5,7 @@ import { getVenueForUser } from '@/lib/venue'
 import Link from 'next/link'
 import GuestTable from '@/components/dashboard/GuestTable'
 import GuestImport from '@/components/dashboard/GuestImport'
+import CoupleLinkCard from '@/components/dashboard/CoupleLinkCard'
 
 type Props = { params: Promise<{ eventId: string }> }
 
@@ -29,6 +30,12 @@ export default async function EventPage({ params }: Props) {
   const total     = guests?.length ?? 0
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+
+  // Para pré-preencher o portal dos noivos com os dados do pedido de orçamento.
+  const { data: lead } = await supabase
+    .from('leads').select('name, email').eq('event_id', event.id).maybeSingle()
+  const { data: couple } = await supabase
+    .from('event_couples').select('token, couple_name, couple_email').eq('event_id', event.id).maybeSingle()
   const publicUrl = `${appUrl}/event/${event.slug}`
 
   return (
@@ -104,6 +111,14 @@ export default async function EventPage({ params }: Props) {
             </div>
           </div>
         </div>
+
+        <CoupleLinkCard
+          eventId={event.id}
+          appUrl={appUrl}
+          token={couple?.token ?? null}
+          coupleName={couple?.couple_name ?? lead?.name ?? null}
+          coupleEmail={couple?.couple_email ?? lead?.email ?? null}
+        />
 
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
