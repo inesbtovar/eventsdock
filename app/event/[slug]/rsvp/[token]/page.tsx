@@ -8,6 +8,10 @@ type Guest = {
   name: string
   rsvp_status: string
   plus_one: boolean
+  plus_one_name?: string | null
+  dietary?: string | null
+  menu_choice?: string | null
+  plus_one_menu_choice?: string | null
   events: {
     name: string
     date: string
@@ -42,6 +46,11 @@ export default function RSVPPage() {
         if (data.error) setError(data.error)
         else {
           setGuest(data.guest)
+          // Pré-preenche o que já existe (ex.: restrições indicadas pelos noivos), para não se perder.
+          setPlusOneName(data.guest.plus_one_name ?? '')
+          setDietary(data.guest.dietary ?? '')
+          setMenuChoice(data.guest.menu_choice ?? '')
+          setPlusOneMenuChoice(data.guest.plus_one_menu_choice ?? '')
           if (data.guest.rsvp_status !== 'pending') {
             setSubmitted(true)
             setStatus(data.guest.rsvp_status)

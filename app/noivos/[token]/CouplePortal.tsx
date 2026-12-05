@@ -32,7 +32,7 @@ const EMPTY = { name: '', email: '', phone: '', plusOne: false, plusOneName: '',
 
 function daysUntil(date: string | null) {
   if (!date) return null
-  const ms = new Date(`${date}T00:00:00`).getTime() - new Date(new Date().toDateString()).getTime()
+  const ms = new Date(`${date.slice(0, 10)}T00:00:00`).getTime() - new Date(new Date().toDateString()).getTime()
   return Math.round(ms / 86_400_000)
 }
 
@@ -53,18 +53,21 @@ export default function CouplePortal({ token, appUrl, event, venue, proposal, in
   async function saveGuest(e: React.FormEvent) {
     e.preventDefault()
     if (!form.name.trim()) return toast.error('Escreva o nome do convidado.')
+    if (saving) return
+    const submitted = form
     setSaving(true)
     try {
       const res = await fetch('/api/portal/guests', {
         method: editing ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, guestId: editing, ...form }),
+        body: JSON.stringify({ token, guestId: editing, ...submitted }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
       setGuests(gs => (editing ? gs.map(g => (g.id === editing ? data.guest : g)) : [...gs, data.guest].sort((a, b) => a.name.localeCompare(b.name, 'pt'))))
       toast.success(editing ? 'Convidado atualizado.' : 'Convidado adicionado.')
-      setForm(EMPTY)
+      // Só limpa se ninguém começou a escrever o próximo convidado entretanto.
+      setForm(f => (f === submitted ? EMPTY : f))
       setEditing(null)
     } catch (err) { toast.error((err as Error).message || 'Ocorreu um erro.') } finally { setSaving(false) }
   }

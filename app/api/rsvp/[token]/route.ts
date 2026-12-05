@@ -88,9 +88,10 @@ export async function POST(request: NextRequest, { params }: Params) {
     .from('guests')
     .update({
       rsvp_status: status,
-      plus_one_name: sanitize(plusOneName, 100),
-      dietary: sanitize(dietary, 200),
-      notes: sanitize(notes, 500),
+      // Só altera os campos que o formulário enviou: não apagar o que os noivos/espaço já registaram.
+      ...(plusOneName !== undefined && { plus_one_name: sanitize(plusOneName, 100) }),
+      ...(dietary !== undefined && { dietary: sanitize(dietary, 200) }),
+      ...(notes !== undefined && { notes: sanitize(notes, 500) }),
       menu_choice: confirmed ? pick(menuChoice) : null,
       plus_one_menu_choice: confirmed && existing.plus_one ? pick(plusOneMenuChoice) : null,
       responded_at: new Date().toISOString(),

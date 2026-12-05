@@ -81,7 +81,7 @@ export function cleanGuestCount(v: unknown): number | null {
   return Number.isFinite(n) && n >= 1 && n <= 5000 ? n : null
 }
 
-export function formatDatePt(date: string | null, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
+export function formatDatePt(date: string | null, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) {
   if (!date) return 'Sem data'
   return new Date(`${date.slice(0, 10)}T12:00:00Z`).toLocaleDateString('pt-PT', opts)
 }

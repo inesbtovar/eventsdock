@@ -19,7 +19,13 @@ export default function LoginPage() {
     setError('')
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) { setError('Email ou palavra-passe incorretos.'); setLoading(false) }
+    if (error) {
+      setError(error.code === 'email_not_confirmed'
+        ? 'Ainda não confirmou o email. Abra o link que lhe enviámos ao criar a conta.'
+        : error.status === 429 ? 'Demasiadas tentativas. Aguarde um pouco e tente de novo.'
+        : 'Email ou palavra-passe incorretos.')
+      setLoading(false)
+    }
     else { router.push(getSafeRedirect()); router.refresh() }
   }
 
@@ -80,6 +86,9 @@ export default function LoginPage() {
                 className="input-dark"
                 style={{ width: '100%', borderRadius: '10px', padding: '12px 16px', fontSize: '15px' }}
               />
+              <Link href="/recuperar" style={{ display: 'inline-block', marginTop: '8px', fontSize: '13px', color: 'var(--teal)', textDecoration: 'none' }}>
+                Esqueci-me da palavra-passe
+              </Link>
             </div>
 
             {error && (

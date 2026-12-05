@@ -20,8 +20,8 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'EventsDock — Event Planning Made Simple',
-  description: 'Manage guests, send invitations, and create beautiful event websites in one place.',
+  title: 'EventsDock — Gestão de eventos para espaços',
+  description: 'Pedidos de orçamento, propostas, convidados, mesas e cozinha num só lugar.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -123,7 +123,7 @@ export default function SeatingPlanner({ initialTables, initialGuests, endpoint 
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '20px' }} className="lg:grid-cols-[280px_minmax(0,1fr)]">
+      <div style={{ display: 'grid', gap: '20px' }} className="grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
         {/* Convidados sem mesa */}
         <aside className="no-print glass" style={{ ...card, alignSelf: 'start' }}>
           <h2 style={{ fontSize: '14px', color: 'var(--text-primary)', margin: '0 0 12px' }}>Sem mesa ({unassigned.length})</h2>
