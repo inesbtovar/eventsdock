@@ -53,23 +53,27 @@ export default function CouplePortal({ token, appUrl, event, venue, proposal, in
   async function saveGuest(e: React.FormEvent) {
     e.preventDefault()
     if (!form.name.trim()) return toast.error('Escreva o nome do convidado.')
-    if (saving) return
     const submitted = form
+    const guestId = editing
+    // Novo convidado: limpa logo o formulário para se poder escrever o seguinte enquanto este grava.
+    if (!guestId) setForm(EMPTY)
     setSaving(true)
     try {
       const res = await fetch('/api/portal/guests', {
-        method: editing ? 'PATCH' : 'POST',
+        method: guestId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, guestId: editing, ...submitted }),
+        body: JSON.stringify({ token, guestId, ...submitted }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
-      setGuests(gs => (editing ? gs.map(g => (g.id === editing ? data.guest : g)) : [...gs, data.guest].sort((a, b) => a.name.localeCompare(b.name, 'pt'))))
-      toast.success(editing ? 'Convidado atualizado.' : 'Convidado adicionado.')
-      // Só limpa se ninguém começou a escrever o próximo convidado entretanto.
-      setForm(f => (f === submitted ? EMPTY : f))
-      setEditing(null)
-    } catch (err) { toast.error((err as Error).message || 'Ocorreu um erro.') } finally { setSaving(false) }
+      setGuests(gs => (guestId ? gs.map(g => (g.id === guestId ? data.guest : g)) : [...gs, data.guest].sort((a, b) => a.name.localeCompare(b.name, 'pt'))))
+      toast.success(guestId ? 'Convidado atualizado.' : `${data.guest.name} adicionado.`)
+      if (guestId) { setForm(f => (f === submitted ? EMPTY : f)); setEditing(null) }
+    } catch (err) {
+      toast.error((err as Error).message || 'Ocorreu um erro.')
+      // Devolve o que foi escrito, se o campo ainda estiver vazio, para não se perder.
+      if (!guestId) setForm(f => (f.name ? f : submitted))
+    } finally { setSaving(false) }
   }
 
   function edit(g: PortalGuest) {
@@ -181,7 +185,7 @@ export default function CouplePortal({ token, appUrl, event, venue, proposal, in
               </label>
               {form.plusOne && <div style={{ display: 'flex', marginBottom: '12px', maxWidth: '420px' }}>{input('plusOneName', 'Nome do acompanhante (opcional)')}</div>}
               <div style={{ display: 'flex', gap: '10px' }}>
-                <button className="btn-primary" type="submit" disabled={saving}>{saving ? 'A guardar…' : editing ? 'Guardar' : 'Adicionar'}</button>
+                <button className="btn-primary" type="submit" disabled={saving && !!editing}>{saving && editing ? 'A guardar…' : editing ? 'Guardar' : 'Adicionar'}</button>
                 {editing && <button type="button" onClick={() => { setEditing(null); setForm(EMPTY) }} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '13px' }}>Cancelar</button>}
               </div>
             </form>
