@@ -16,7 +16,17 @@ export default function NewPasswordPage() {
 
   useEffect(() => {
     const supabase = createClient()
-    // O cliente troca o código do link por uma sessão ao carregar; esperamos por ela.
+    // Links antigos/gerados pelo servidor trazem os tokens no fragmento (#access_token=…);
+    // o cliente em modo PKCE não os lê sozinho, por isso criamos a sessão à mão.
+    const hash = new URLSearchParams(window.location.hash.slice(1))
+    const access_token = hash.get('access_token')
+    const refresh_token = hash.get('refresh_token')
+    if (access_token && refresh_token) {
+      supabase.auth.setSession({ access_token, refresh_token }).then(({ error }) => {
+        if (!error) { setReady('ok'); window.history.replaceState(null, '', window.location.pathname) }
+      })
+    }
+    // Links PKCE (?code=…): o cliente troca o código por uma sessão ao carregar; esperamos por ela.
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (session && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) setReady('ok')
     })
