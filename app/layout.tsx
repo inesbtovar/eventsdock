@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${dmSans.variable}`}>
+    <html lang="pt-PT" className={`${outfit.variable} ${dmSans.variable}`}>
       <body>
         {children}
         <SpeedInsights />

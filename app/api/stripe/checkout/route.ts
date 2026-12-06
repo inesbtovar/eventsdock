@@ -57,6 +57,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid plan' }, { status: 400 })
   }
 
+  // O plano do espaço é o da conta que o criou: só essa conta pode subscrever.
+  const { data: membership } = await supabase
+    .from('venue_members').select('venues(created_by)').eq('user_id', user.id).limit(1).maybeSingle()
+  const createdBy = (membership?.venues as unknown as { created_by: string } | null)?.created_by
+  if (createdBy && createdBy !== user.id) {
+    return NextResponse.json({ error: 'O plano é gerido pela conta que criou o espaço.' }, { status: 403 })
+  }
+
   const priceId = PLAN_PRICE_IDS[plan as Plan]
   if (!priceId) {
     console.error(`Missing price ID for plan: ${plan}`)

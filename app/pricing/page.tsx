@@ -5,23 +5,25 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 
+// Limites iguais aos de lib/plans.ts (PLAN_LIMITS).
+const COMMON = ['Pedidos de orçamento e formulário para o site', 'Propostas com aceitação online', 'Calendário da equipa', 'Portal dos noivos, mesas e cozinha', 'Equipa sem limite de pessoas']
 const PLANS = [
   {
-    id: 'free', label: 'Free', price: 0, priceLabel: '€0',
-    description: 'Perfect for one-off events',
-    features: ['1 active event', 'Up to 50 guests', 'RSVP tracking', 'Public event page', 'Email invitations'],
+    id: 'free', label: 'Gratuito', price: 0, priceLabel: '0 €',
+    description: 'Para experimentar com os primeiros eventos',
+    features: ['Até 3 eventos', 'Até 300 convidados por evento', ...COMMON],
     highlighted: false,
   },
   {
-    id: 'starter', label: 'Starter', price: 9, priceLabel: '€9',
-    description: 'For growing event planners',
-    features: ['5 active events', 'Up to 200 guests', 'RSVP tracking', 'Custom event pages', 'Email invitations', 'Guest import (CSV/Excel)', 'Analytics dashboard'],
+    id: 'starter', label: 'Starter', price: 9, priceLabel: '9 €',
+    description: 'Para a época de um espaço',
+    features: ['Até 30 eventos', 'Até 500 convidados por evento', ...COMMON, 'Estatísticas dos eventos'],
     highlighted: true,
   },
   {
-    id: 'pro', label: 'Pro', price: 19, priceLabel: '€19',
-    description: 'For professional planners',
-    features: ['Unlimited events', 'Unlimited guests', 'RSVP tracking', 'Custom event pages', 'Email invitations', 'Guest import (CSV/Excel)', 'Analytics dashboard', 'Priority support', 'Custom branding'],
+    id: 'pro', label: 'Pro', price: 19, priceLabel: '19 €',
+    description: 'Para espaços com muitos eventos',
+    features: ['Eventos ilimitados', 'Convidados ilimitados', ...COMMON, 'Estatísticas dos eventos', 'Marca própria nas páginas dos eventos', 'Apoio prioritário'],
     highlighted: false,
   },
 ]
@@ -39,6 +41,7 @@ export default function PricingPage() {
   const [discountCode, setDiscountCode] = useState('')
   const [discountResult, setDiscountResult] = useState<{ valid: boolean; percent: number; message: string } | null>(null)
   const [discountLoading, setDiscountLoading] = useState(false)
+  const [checkoutError, setCheckoutError] = useState('')
 
   useEffect(() => {
     const supabase = createClient()
@@ -64,12 +67,12 @@ export default function PricingPage() {
       })
       const data = await res.json()
       if (data.valid) {
-        setDiscountResult({ valid: true, percent: data.percent, message: `${data.percent}% off applied!` })
+        setDiscountResult({ valid: true, percent: data.percent, message: `Desconto de ${data.percent}% aplicado` })
       } else {
-        setDiscountResult({ valid: false, percent: 0, message: data.error || 'Invalid code' })
+        setDiscountResult({ valid: false, percent: 0, message: data.error || 'Código inválido' })
       }
     } catch (err) {
-      setDiscountResult({ valid: false, percent: 0, message: 'Could not reach server. Try again.' })
+      setDiscountResult({ valid: false, percent: 0, message: 'Sem ligação ao servidor. Tente outra vez.' })
     } finally {
       setDiscountLoading(false)
     }
@@ -78,7 +81,7 @@ export default function PricingPage() {
   function discountedPrice(plan: typeof PLANS[0]) {
     if (!discountResult?.valid || plan.price === 0) return null
     const d = plan.price * (1 - discountResult.percent / 100)
-    return `€${d % 1 === 0 ? d : d.toFixed(2)}`
+    return `${d % 1 === 0 ? d : d.toFixed(2).replace('.', ',')} €`
   }
 
   async function handlePlanClick(planId: string) {
@@ -86,6 +89,7 @@ export default function PricingPage() {
     if (!user) { router.push(`/register?plan=${planId}`); return }
     if (planId === currentPlan) return
     setLoadingPlan(planId)
+    setCheckoutError('')
     try {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
@@ -94,8 +98,8 @@ export default function PricingPage() {
       })
       const data = await res.json()
       if (data.url) window.location.href = data.url
-      else alert('Something went wrong. Please try again.')
-    } catch { alert('Something went wrong.') }
+      else setCheckoutError(data.error || 'Não foi possível abrir o pagamento. Tente outra vez.')
+    } catch { setCheckoutError('Não foi possível abrir o pagamento. Tente outra vez.') }
     finally { setLoadingPlan(null) }
   }
 
@@ -117,11 +121,11 @@ export default function PricingPage() {
         </Link>
         <div className="flex items-center gap-2">
           {!authLoading && (user ? (
-            <Link href="/dashboard" className="btn-ghost" style={{ padding: '8px 16px', borderRadius: '8px', fontSize: '14px' }}>Dashboard →</Link>
+            <Link href="/dashboard" className="btn-ghost" style={{ padding: '8px 16px', borderRadius: '8px', fontSize: '14px' }}>Painel →</Link>
           ) : (
             <>
-              <Link href="/login" style={{ color: 'var(--text-secondary)', fontSize: '14px', padding: '8px 14px' }} className="hover:text-white transition-colors">Sign in</Link>
-              <Link href="/register" className="btn-primary" style={{ padding: '9px 18px', borderRadius: '8px', fontSize: '14px' }}>Get started</Link>
+              <Link href="/login" style={{ color: 'var(--text-secondary)', fontSize: '14px', padding: '8px 14px' }} className="hover:text-white transition-colors">Entrar</Link>
+              <Link href="/register" className="btn-primary" style={{ padding: '9px 18px', borderRadius: '8px', fontSize: '14px' }}>Começar</Link>
             </>
           ))}
         </div>
@@ -130,10 +134,10 @@ export default function PricingPage() {
       {/* Header */}
       <div className="text-center px-6 pt-20 pb-12" style={{ position: 'relative', zIndex: 1 }}>
         <h1 className="animate-fade-up" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)', fontSize: 'clamp(36px, 5vw, 54px)', fontWeight: '700', letterSpacing: '-1.5px', marginBottom: '12px' }}>
-          Simple, honest pricing
+          Preços simples, por espaço
         </h1>
         <p className="animate-fade-up-1" style={{ color: 'var(--text-secondary)', fontSize: '17px', fontWeight: '300', marginBottom: '32px' }}>
-          {authLoading ? '\u00A0' : user ? 'Upgrade your plan anytime.' : 'Start free, upgrade when you need more.'}
+          {authLoading ? '\u00A0' : user ? 'Mude de plano quando quiser. O plano vale para toda a equipa.' : 'Comece grátis e mude de plano quando precisar. O preço é por espaço, não por pessoa.'}
         </p>
 
         {/* Discount code */}
@@ -143,7 +147,7 @@ export default function PricingPage() {
             value={discountCode}
             onChange={e => { setDiscountCode(e.target.value.toUpperCase()); setDiscountResult(null) }}
             onKeyDown={e => e.key === 'Enter' && applyDiscount()}
-            placeholder="HAVE A CODE?"
+            placeholder="TEM UM CÓDIGO?"
             className="input-dark"
             style={{ width: '180px', borderRadius: '9px', padding: '10px 14px', fontSize: '13px', fontWeight: '600', letterSpacing: '0.06em' }}
           />
@@ -153,7 +157,7 @@ export default function PricingPage() {
             className="btn-ghost"
             style={{ padding: '10px 18px', borderRadius: '9px', fontSize: '13px', opacity: !discountCode.trim() ? 0.4 : 1 }}
           >
-            {discountLoading ? '...' : 'Apply'}
+            {discountLoading ? '...' : 'Aplicar'}
           </button>
           {discountResult && (
             <span style={{
@@ -182,12 +186,12 @@ export default function PricingPage() {
               }}>
                 {plan.highlighted && !current && (
                   <div style={{ position: 'absolute', top: '-12px', left: '50%', transform: 'translateX(-50%)', background: 'linear-gradient(135deg, var(--teal), var(--green))', color: 'var(--navy)', fontSize: '10px', fontWeight: '800', padding: '4px 14px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>
-                    Most popular
+                    Mais escolhido
                   </div>
                 )}
                 {current && (
                   <div style={{ position: 'absolute', top: '-12px', left: '50%', transform: 'translateX(-50%)', background: 'var(--green)', color: 'var(--navy)', fontSize: '10px', fontWeight: '800', padding: '4px 14px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>
-                    ✓ Your plan
+                    ✓ O seu plano
                   </div>
                 )}
 
@@ -202,7 +206,7 @@ export default function PricingPage() {
                   ) : (
                     <span style={{ fontFamily: 'var(--font-display)', fontSize: '44px', fontWeight: '800', color: 'var(--text-primary)', lineHeight: 1 }}>{plan.priceLabel}</span>
                   )}
-                  <span style={{ color: 'var(--text-muted)', fontSize: '13px', marginBottom: '7px' }}>/mo</span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: '13px', marginBottom: '7px' }}>/mês</span>
                 </div>
 
                 <p style={{ color: 'var(--text-secondary)', fontSize: '13px', fontWeight: '300', marginBottom: '24px' }}>{plan.description}</p>
@@ -230,27 +234,28 @@ export default function PricingPage() {
                     ),
                   }}
                 >
-                  {loadingPlan === plan.id ? 'Redirecting...' :
-                   current ? '✓ Current plan' :
-                   plan.id === 'free' ? (user ? '✓ Included' : 'Get started free') :
-                   !user ? `Start with ${plan.label}` : `Upgrade to ${plan.label}`}
+                  {loadingPlan === plan.id ? 'A abrir...' :
+                   current ? '✓ Plano atual' :
+                   plan.id === 'free' ? (user ? '✓ Incluído' : 'Começar grátis') :
+                   !user ? `Começar com ${plan.label}` : `Mudar para ${plan.label}`}
                 </button>
               </div>
             )
           })}
         </div>
+        {checkoutError && <p style={{ color: '#f87171', fontSize: '14px', textAlign: 'center', marginTop: '20px' }}>{checkoutError}</p>}
       </div>
 
       {/* FAQ */}
       <div className="max-w-2xl mx-auto px-6 pb-24" style={{ position: 'relative', zIndex: 1 }}>
         <h2 style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)', fontSize: '26px', fontWeight: '700', textAlign: 'center', letterSpacing: '-0.5px', marginBottom: '36px' }}>
-          Frequently asked questions
+          Perguntas frequentes
         </h2>
         {[
-          { q: 'Can I switch plans later?', a: 'Yes, upgrade or downgrade at any time. Changes take effect immediately.' },
-          { q: 'Do you offer refunds?', a: '14-day money-back guarantee on all paid plans. No questions asked.' },
-          { q: 'What payment methods do you accept?', a: 'All major credit and debit cards via Stripe. Your payment info is never stored on our servers.' },
-          { q: 'How do discount codes work?', a: 'Enter your code above to apply a percentage off your monthly price. The discount is applied at checkout.' },
+          { q: 'Posso mudar de plano depois?', a: 'Sim, a qualquer momento. A mudança tem efeito imediato.' },
+          { q: 'O preço é por pessoa da equipa?', a: 'Não. O plano é do espaço e toda a equipa usa-o sem custo extra.' },
+          { q: 'Como pago?', a: 'Com cartão de crédito ou débito, através da Stripe. Os dados do cartão nunca passam pelos nossos servidores.' },
+          { q: 'Como funcionam os códigos de desconto?', a: 'Introduza o código acima para aplicar uma percentagem de desconto à mensalidade. O desconto é aplicado no pagamento.' },
         ].map(({ q, a }) => (
           <div key={q} style={{ borderBottom: '1px solid var(--border-subtle)', padding: '20px 0' }}>
             <p style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)', fontWeight: '600', fontSize: '15px', marginBottom: '8px' }}>{q}</p>

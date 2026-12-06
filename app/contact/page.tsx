@@ -12,8 +12,8 @@ export default function ContactPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const body = encodeURIComponent(`Hi, my name is ${name}.\n\n${message}\n\nReply to: ${email}`)
-    const subjectEncoded = encodeURIComponent(subject || 'EventsDock Support Request')
+    const body = encodeURIComponent(`Olá, chamo-me ${name}.\n\n${message}\n\nResponder para: ${email}`)
+    const subjectEncoded = encodeURIComponent(subject || 'Pedido de ajuda EventsDock')
     window.location.href = `mailto:eventsdock2026@gmail.com?subject=${subjectEncoded}&body=${body}`
     setSent(true)
   }
@@ -34,7 +34,7 @@ export default function ContactPage() {
           <span style={{ fontFamily: 'var(--font-display)', fontSize: '18px', fontWeight: '700', color: 'var(--text-primary)' }}>EventsDock</span>
         </Link>
         <Link href="/" style={{ color: 'var(--text-secondary)', fontSize: '14px', textDecoration: 'none' }} className="hover:text-white transition-colors">
-          ← Back to home
+          ← Voltar ao início
         </Link>
       </nav>
 
@@ -48,22 +48,22 @@ export default function ContactPage() {
             </svg>
           </div>
           <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(28px, 4vw, 40px)', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-1px', marginBottom: '12px' }}>
-            How can we help?
+            Como podemos ajudar?
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '16px', fontWeight: '300', lineHeight: '1.6' }}>
-            Fill in the form and we'll get back to you as soon as possible.
+            Preencha o formulário e respondemos o mais depressa possível.
           </p>
         </div>
 
         {/* Common topics */}
         <div className="animate-fade-up-1 grid grid-cols-2 sm:grid-cols-3 gap-3 mb-10">
           {[
-            { icon: '💳', label: 'Billing issue' },
-            { icon: '🔑', label: 'Can\'t log in' },
-            { icon: '📋', label: 'Guest import' },
-            { icon: '📧', label: 'Email invites' },
-            { icon: '🌐', label: 'Event page' },
-            { icon: '❓', label: 'Other' },
+            { icon: '💳', label: 'Faturação' },
+            { icon: '🔑', label: 'Não consigo entrar' },
+            { icon: '📋', label: 'Importar convidados' },
+            { icon: '📧', label: 'Pedidos e propostas' },
+            { icon: '🌐', label: 'Página do evento' },
+            { icon: '❓', label: 'Outro assunto' },
           ].map(t => (
             <button
               key={t.label}
@@ -91,7 +91,7 @@ export default function ContactPage() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Your name *
+                    O seu nome *
                   </label>
                   <input
                     value={name}
@@ -104,13 +104,13 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px' }}>
-                    Your email *
+                    O seu email *
                   </label>
                   <input
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="you@example.com"
+                    placeholder="nome@exemplo.pt"
                     required
                     className="input-dark"
                     style={{ borderRadius: '9px', padding: '11px 14px', fontSize: '14px' }}
@@ -120,12 +120,12 @@ export default function ContactPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px' }}>
-                  Subject
+                  Assunto
                 </label>
                 <input
                   value={subject}
                   onChange={e => setSubject(e.target.value)}
-                  placeholder="What can we help you with?"
+                  placeholder="Em que podemos ajudar?"
                   className="input-dark"
                   style={{ borderRadius: '9px', padding: '11px 14px', fontSize: '14px' }}
                 />
@@ -133,12 +133,12 @@ export default function ContactPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px' }}>
-                  Message *
+                  Mensagem *
                 </label>
                 <textarea
                   value={message}
                   onChange={e => setMessage(e.target.value)}
-                  placeholder="Describe your issue in as much detail as possible..."
+                  placeholder="Descreva o problema com o máximo de detalhe possível..."
                   required
                   rows={5}
                   className="input-dark"
@@ -148,11 +148,11 @@ export default function ContactPage() {
 
               <button type="submit" className="btn-primary" style={{ padding: '14px', borderRadius: '10px', fontSize: '15px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                Send message
+                Enviar mensagem
               </button>
 
               <p style={{ color: 'var(--text-muted)', fontSize: '12px', textAlign: 'center' }}>
-                This will open your email app. We aim to reply within 24 hours.
+                Abre a sua app de email. Respondemos normalmente em 24 horas.
               </p>
             </form>
           </div>
@@ -160,16 +160,16 @@ export default function ContactPage() {
           <div className="animate-fade-up glass" style={{ borderRadius: '20px', padding: '48px', textAlign: 'center' }}>
             <div style={{ fontSize: '48px', marginBottom: '16px' }}>✉️</div>
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '22px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '10px' }}>
-              Your email app should have opened
+              A sua app de email deve ter aberto
             </h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', fontWeight: '300', lineHeight: '1.6', marginBottom: '24px' }}>
-              If it didn't open automatically, you can email us directly at{' '}
+              Se não abriu, escreva-nos diretamente para{' '}
               <a href="mailto:eventsdock2026@gmail.com" style={{ color: 'var(--teal)', textDecoration: 'none', fontWeight: '500' }}>
                 eventsdock2026@gmail.com
               </a>
             </p>
             <button onClick={() => setSent(false)} className="btn-ghost" style={{ padding: '10px 24px', borderRadius: '9px', fontSize: '14px' }}>
-              Send another message
+              Enviar outra mensagem
             </button>
           </div>
         )}
@@ -177,7 +177,7 @@ export default function ContactPage() {
         {/* Direct email fallback */}
         <div className="animate-fade-up-3 text-center mt-8">
           <p style={{ color: 'var(--text-muted)', fontSize: '13px' }}>
-            Or email us directly at{' '}
+            Ou escreva-nos diretamente para{' '}
             <a href="mailto:eventsdock2026@gmail.com" style={{ color: 'var(--teal)', textDecoration: 'none', fontWeight: '500' }}>
               eventsdock2026@gmail.com
             </a>
