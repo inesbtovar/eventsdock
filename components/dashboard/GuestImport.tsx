@@ -49,7 +49,7 @@ export default function GuestImport({ eventId }: Props) {
   function loadSheetFromExcelJS(wb: any, sheetName: string, fileName: string, allSheetNames: string[]) {
     const worksheet = wb.getWorksheet(sheetName)
     if (!worksheet) {
-      toast.error(`Sheet "${sheetName}" not found.`)
+      toast.error(`Folha "${sheetName}" não encontrada.`)
       return
     }
 
@@ -68,7 +68,7 @@ export default function GuestImport({ eventId }: Props) {
     })
 
     if (rows.length === 0) {
-      toast.error(`Sheet "${sheetName}" appears to be empty.`)
+      toast.error(`A folha "${sheetName}" parece estar vazia.`)
       return
     }
 
@@ -97,7 +97,7 @@ export default function GuestImport({ eventId }: Props) {
         // Parse CSV manually
         const text = new TextDecoder().decode(buffer)
         const lines = text.split(/\r?\n/).filter(l => l.trim())
-        if (lines.length < 2) { toast.error('File is empty'); return }
+        if (lines.length < 2) { toast.error('O ficheiro está vazio'); return }
         const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''))
         const rows = lines.slice(1).map(line => {
           const vals = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''))
@@ -119,7 +119,7 @@ export default function GuestImport({ eventId }: Props) {
       const sheetNames = wb.worksheets.map((ws: any) => ws.name)
 
       if (sheetNames.length === 0) {
-        toast.error('No worksheets found in file.')
+        toast.error('O ficheiro não tem folhas.')
         return
       }
 
@@ -132,7 +132,7 @@ export default function GuestImport({ eventId }: Props) {
         setMode('sheet')
       }
     } catch {
-      toast.error('Could not read the file. Make sure it is .xlsx, .xls or .csv.')
+      toast.error('Não foi possível ler o ficheiro. Use .xlsx, .xls ou .csv.')
       reset()
     }
   }
@@ -144,7 +144,7 @@ export default function GuestImport({ eventId }: Props) {
 
   async function handleImport() {
     if (!parsed || !colName) {
-      toast.error('Please select which column contains the guest name.')
+      toast.error('Escolha a coluna com o nome dos convidados.')
       return
     }
     setImporting(true)
@@ -166,7 +166,7 @@ export default function GuestImport({ eventId }: Props) {
         .filter(Boolean)
 
       if (guests.length === 0) {
-        toast.error('No guests found in the selected column.')
+        toast.error('Não há convidados na coluna escolhida.')
         setMode('mapping'); setImporting(false); return
       }
 
@@ -177,11 +177,11 @@ export default function GuestImport({ eventId }: Props) {
       })
       const data = await res.json()
       if (data.error) throw new Error(data.error)
-      toast.success(`${data.imported} guest${data.imported === 1 ? '' : 's'} imported!`)
+      toast.success(`${data.imported} convidado${data.imported === 1 ? '' : 's'} importado${data.imported === 1 ? '' : 's'}`)
       reset()
       window.location.reload()
     } catch (err: any) {
-      toast.error(err.message || 'Import failed')
+      toast.error(err.message || 'A importação falhou')
       setMode('mapping')
     } finally {
       setImporting(false)
@@ -190,7 +190,7 @@ export default function GuestImport({ eventId }: Props) {
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault()
-    if (!name.trim()) { toast.error('Name is required'); return }
+    if (!name.trim()) { toast.error('Indique o nome'); return }
     setSaving(true)
     try {
       const res = await fetch('/api/guests', {
@@ -200,11 +200,11 @@ export default function GuestImport({ eventId }: Props) {
       })
       const data = await res.json()
       if (data.error) throw new Error(data.error)
-      toast.success(`${name} added!`)
+      toast.success(`${name} adicionado(a)`)
       reset()
       window.location.reload()
     } catch (err: any) {
-      toast.error(err.message || 'Failed to add guest')
+      toast.error(err.message || 'Não foi possível adicionar o convidado')
     } finally {
       setSaving(false)
     }
@@ -254,7 +254,7 @@ export default function GuestImport({ eventId }: Props) {
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        Add guest
+        Adicionar convidado
       </button>
       <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv"
         onChange={handleFile} className="hidden" id="guest-file-input" />
@@ -268,7 +268,7 @@ export default function GuestImport({ eventId }: Props) {
           <polyline points="17 8 12 3 7 8"/>
           <line x1="12" y1="3" x2="12" y2="15"/>
         </svg>
-        Import Excel
+        Importar Excel
       </label>
     </div>
   )
@@ -277,7 +277,7 @@ export default function GuestImport({ eventId }: Props) {
     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#A08060', fontSize: '13px' }}>
       <div style={{ width: '16px', height: '16px', border: '2px solid #EDE8E0', borderTopColor: '#C47A3A', borderRadius: '99px' }}
         className="animate-spin" />
-      Importing guests...
+      A importar convidados...
     </div>
   )
 
@@ -289,9 +289,9 @@ export default function GuestImport({ eventId }: Props) {
       }}>
         <div style={{ padding: '20px 24px', borderBottom: '1px solid #F5F0E8', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <h3 style={{ margin: 0, fontWeight: '600', color: '#2D2016', fontSize: '16px' }}>Pick a sheet</h3>
+            <h3 style={{ margin: 0, fontWeight: '600', color: '#2D2016', fontSize: '16px' }}>Escolha a folha</h3>
             <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#A08060' }}>
-              {parsed.fileName} · {parsed.sheetNames.length} sheets found
+              {parsed.fileName} · {parsed.sheetNames.length} folhas
             </p>
           </div>
           {closeBtn(reset)}
@@ -328,14 +328,14 @@ export default function GuestImport({ eventId }: Props) {
           position: 'sticky', top: 0, background: 'white', zIndex: 1,
         }}>
           <div>
-            <h3 style={{ margin: 0, fontWeight: '600', color: '#2D2016', fontSize: '16px' }}>Match your columns</h3>
+            <h3 style={{ margin: 0, fontWeight: '600', color: '#2D2016', fontSize: '16px' }}>Indique as colunas</h3>
             <p style={{ margin: '3px 0 0', fontSize: '12px', color: '#A08060' }}>
-              {parsed.fileName}{selectedSheet ? ` · ${selectedSheet}` : ''} · {parsed.rows.length} rows
+              {parsed.fileName}{selectedSheet ? ` · ${selectedSheet}` : ''} · {parsed.rows.length} linhas
               {parsed.sheetNames.length > 1 && (
                 <button onClick={() => setMode('sheet')} style={{
                   marginLeft: '8px', background: 'none', border: 'none',
                   color: '#C47A3A', fontSize: '12px', cursor: 'pointer', textDecoration: 'underline',
-                }}>change sheet</button>
+                }}>mudar de folha</button>
               )}
             </p>
           </div>
@@ -343,25 +343,25 @@ export default function GuestImport({ eventId }: Props) {
         </div>
         <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {[
-            { label: 'Guest name', val: colName, set: setColName, required: true },
+            { label: 'Nome do convidado', val: colName, set: setColName, required: true },
             { label: 'Email', val: colEmail, set: setColEmail, required: false },
-            { label: 'Phone / WhatsApp', val: colPhone, set: setColPhone, required: false },
-            { label: 'Dietary restrictions', val: colDietary, set: setColDietary, required: false },
-            { label: 'Plus one', val: colPlusOne, set: setColPlusOne, required: false },
+            { label: 'Telefone / WhatsApp', val: colPhone, set: setColPhone, required: false },
+            { label: 'Restrições alimentares', val: colDietary, set: setColDietary, required: false },
+            { label: 'Acompanhante', val: colPlusOne, set: setColPlusOne, required: false },
           ].map(({ label, val, set, required }) => (
             <div key={label}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: '600', color: '#2D2016', marginBottom: '5px' }}>
                 {label}
-                {required && <span style={{ background: '#FDF0E6', color: '#C47A3A', fontSize: '10px', padding: '1px 7px', borderRadius: '99px' }}>required</span>}
-                {!required && <span style={{ fontWeight: '400', color: '#A08060' }}>(optional)</span>}
+                {required && <span style={{ background: '#FDF0E6', color: '#C47A3A', fontSize: '10px', padding: '1px 7px', borderRadius: '99px' }}>obrigatório</span>}
+                {!required && <span style={{ fontWeight: '400', color: '#A08060' }}>(opcional)</span>}
               </label>
               <select value={val} onChange={e => set(e.target.value)} style={selectStyle}>
-                <option value="">{required ? '— select column —' : '— not in my file —'}</option>
+                <option value="">{required ? '— escolher coluna —' : '— não está no ficheiro —'}</option>
                 {parsed.headers.map(h => <option key={h} value={h}>{h}</option>)}
               </select>
-              {val && label === 'Guest name' && (
+              {val && label === 'Nome do convidado' && (
                 <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#A08060' }}>
-                  Preview: {parsed.rows.slice(0,3).map(r => r[val]).filter(Boolean).join(', ')}
+                  Pré-visualização: {parsed.rows.slice(0,3).map(r => r[val]).filter(Boolean).join(', ')}
                 </p>
               )}
             </div>
@@ -370,13 +370,13 @@ export default function GuestImport({ eventId }: Props) {
             <button onClick={reset} style={{
               flex: 1, background: '#F5F0E8', color: '#7A6652', border: 'none',
               padding: '11px', borderRadius: '99px', fontSize: '14px', cursor: 'pointer',
-            }}>Cancel</button>
+            }}>Cancelar</button>
             <button onClick={handleImport} disabled={!colName} style={{
               flex: 2, background: colName ? '#2D2016' : '#C8B8A2', color: 'white',
               border: 'none', padding: '11px', borderRadius: '99px',
               fontSize: '14px', fontWeight: '500', cursor: colName ? 'pointer' : 'not-allowed',
             }}>
-              Import {parsed.rows.length} guests
+              Importar {parsed.rows.length} linhas
             </button>
           </div>
         </div>
@@ -391,13 +391,13 @@ export default function GuestImport({ eventId }: Props) {
         boxShadow: '0 24px 60px rgba(0,0,0,0.15)', overflow: 'hidden',
       }}>
         <div style={{ padding: '20px 24px', borderBottom: '1px solid #F5F0E8', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h3 style={{ margin: 0, fontWeight: '600', color: '#2D2016', fontSize: '16px' }}>Add guest</h3>
+          <h3 style={{ margin: 0, fontWeight: '600', color: '#2D2016', fontSize: '16px' }}>Adicionar convidado</h3>
           {closeBtn(reset)}
         </div>
         <form onSubmit={handleAdd} style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>
-              Full name <span style={{ color: '#C47A3A' }}>*</span>
+              Nome completo <span style={{ color: '#C47A3A' }}>*</span>
             </label>
             <input value={name} onChange={e => setName(e.target.value)}
               placeholder="Maria Silva" required autoFocus style={inputStyle} />
@@ -409,23 +409,23 @@ export default function GuestImport({ eventId }: Props) {
                 placeholder="maria@email.com" style={inputStyle} />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>Phone</label>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>Telefone</label>
               <input type="tel" value={phone} onChange={e => setPhone(e.target.value)}
                 placeholder="912 345 678" style={inputStyle} />
             </div>
           </div>
           <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>Dietary restrictions</label>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>Restrições alimentares</label>
             <input value={dietary} onChange={e => setDietary(e.target.value)}
-              placeholder="e.g. vegetarian, gluten-free..." style={inputStyle} />
+              placeholder="ex.: vegetariano, sem glúten..." style={inputStyle} />
           </div>
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
             background: '#FDFAF6', border: '1px solid #EDE8E0', borderRadius: '10px', padding: '10px 14px',
           }}>
             <div>
-              <p style={{ margin: 0, fontSize: '14px', fontWeight: '500', color: '#2D2016' }}>Plus one</p>
-              <p style={{ margin: 0, fontSize: '12px', color: '#A08060' }}>Guest may bring a companion</p>
+              <p style={{ margin: 0, fontSize: '14px', fontWeight: '500', color: '#2D2016' }}>Acompanhante</p>
+              <p style={{ margin: 0, fontSize: '12px', color: '#A08060' }}>Pode trazer um acompanhante</p>
             </div>
             <button type="button" onClick={() => setPlusOne(!plusOne)} style={{
               width: '40px', height: '22px', borderRadius: '99px', border: 'none',
@@ -443,12 +443,12 @@ export default function GuestImport({ eventId }: Props) {
             <button type="button" onClick={reset} style={{
               flex: 1, background: '#F5F0E8', color: '#7A6652', border: 'none',
               padding: '11px', borderRadius: '99px', fontSize: '14px', cursor: 'pointer',
-            }}>Cancel</button>
+            }}>Cancelar</button>
             <button type="submit" disabled={saving} style={{
               flex: 2, background: '#2D2016', color: 'white', border: 'none',
               padding: '11px', borderRadius: '99px', fontSize: '14px', fontWeight: '500', cursor: 'pointer',
             }}>
-              {saving ? 'Adding...' : 'Add guest'}
+              {saving ? 'A adicionar...' : 'Adicionar convidado'}
             </button>
           </div>
         </form>

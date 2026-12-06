@@ -20,12 +20,12 @@ export default function TemplateElegant({ event }: { event: Event }) {
   const config = event.template_config || {}
   const gold = config.accentColor || '#C9A84C'
   const eventDate = event.date
-    ? new Date(event.date).toLocaleDateString('en-GB', {
+    ? new Date(event.date).toLocaleDateString('pt-PT', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
       })
     : null
   const eventTime = event.date
-    ? new Date(event.date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    ? new Date(event.date).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
     : null
 
   return (
@@ -136,7 +136,7 @@ export default function TemplateElegant({ event }: { event: Event }) {
 
         {/* Scroll indicator */}
         <div style={{ position: 'absolute', bottom: '32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-          <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Scroll</p>
+          <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase' }}>Descer</p>
           <div style={{ width: '1px', height: '32px', background: `linear-gradient(to bottom, rgba(201,168,76,0.5), transparent)` }} />
         </div>
       </div>

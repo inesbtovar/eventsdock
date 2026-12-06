@@ -70,7 +70,7 @@ export default async function AnalyticsPage({ params }: Props) {
             {event.name}
           </Link>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D0C4B4" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>
-          <span style={{ color: '#2D2016', fontWeight: '600', fontSize: '14px' }}>Analytics</span>
+          <span style={{ color: '#2D2016', fontWeight: '600', fontSize: '14px' }}>Estatísticas</span>
         </div>
       </nav>
 
@@ -80,25 +80,25 @@ export default async function AnalyticsPage({ params }: Props) {
         {!limits.analytics ? (
           <div style={{ textAlign: 'center', padding: '80px 32px', background: 'white', borderRadius: '20px', border: '1px solid #EDE8E0' }}>
             <div style={{ fontSize: '40px', marginBottom: '16px' }}>📊</div>
-            <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#2D2016', marginBottom: '8px' }}>Analytics is a paid feature</h2>
+            <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#2D2016', marginBottom: '8px' }}>Estatísticas nos planos pagos</h2>
             <p style={{ color: '#A08060', fontSize: '14px', marginBottom: '24px' }}>
-              Upgrade to Starter or Pro to see response rates, dietary breakdowns, and timeline charts.
+              Com o plano Starter ou Pro vê a taxa de resposta, as restrições alimentares e a evolução das confirmações.
             </p>
             <Link href="/pricing" style={{ background: '#2D2016', color: 'white', padding: '12px 28px', borderRadius: '99px', fontSize: '14px', fontWeight: '600', textDecoration: 'none' }}>
-              View plans
+              Ver planos
             </Link>
           </div>
         ) : (
           <>
             <div style={{ marginBottom: '28px' }}>
               <h1 style={{ fontSize: '22px', fontWeight: '700', color: '#2D2016', marginBottom: '4px' }}>{event.name}</h1>
-              <p style={{ color: '#A08060', fontSize: '13px' }}>Analytics overview</p>
+              <p style={{ color: '#A08060', fontSize: '13px' }}>Resumo</p>
             </div>
 
             {all.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '64px 32px', background: 'white', borderRadius: '20px', border: '1px dashed #EDE8E0' }}>
                 <p style={{ fontSize: '32px', marginBottom: '12px' }}>👥</p>
-                <p style={{ color: '#A08060', fontSize: '14px' }}>No guests yet. Add guests to see analytics.</p>
+                <p style={{ color: '#A08060', fontSize: '14px' }}>Ainda não há convidados.</p>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -106,12 +106,12 @@ export default async function AnalyticsPage({ params }: Props) {
                 {/* Top stats */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px' }}>
                   {[
-                    { label: 'Total guests',     value: all.length,       sub: '100%',              color: '#2D2016', bg: 'white' },
-                    { label: 'Confirmed',         value: confirmed.length, sub: `${Math.round(confirmed.length / all.length * 100)}%`, color: '#2E7D32', bg: '#F0FAF0' },
-                    { label: 'Declined',          value: declined.length,  sub: `${Math.round(declined.length / all.length * 100)}%`,  color: '#C62828', bg: '#FFF5F5' },
-                    { label: 'Pending',           value: pending.length,   sub: `${Math.round(pending.length / all.length * 100)}%`,   color: '#E65100', bg: '#FFFBF0' },
-                    { label: 'Response rate',     value: `${responseRate}%`, sub: `${responded} of ${all.length}`, color: '#1565C0', bg: '#E3F2FD' },
-                    { label: 'Total attending',   value: totalAttending,   sub: `incl. ${plusOnes} plus-one${plusOnes !== 1 ? 's' : ''}`, color: '#6A1B9A', bg: '#F3E5F5' },
+                    { label: 'Convidados',     value: all.length,       sub: '100%',              color: '#2D2016', bg: 'white' },
+                    { label: 'Confirmados',         value: confirmed.length, sub: `${Math.round(confirmed.length / all.length * 100)}%`, color: '#2E7D32', bg: '#F0FAF0' },
+                    { label: 'Não vêm',          value: declined.length,  sub: `${Math.round(declined.length / all.length * 100)}%`,  color: '#C62828', bg: '#FFF5F5' },
+                    { label: 'Por responder',           value: pending.length,   sub: `${Math.round(pending.length / all.length * 100)}%`,   color: '#E65100', bg: '#FFFBF0' },
+                    { label: 'Taxa de resposta',     value: `${responseRate}%`, sub: `${responded} of ${all.length}`, color: '#1565C0', bg: '#E3F2FD' },
+                    { label: 'Total de pessoas',   value: totalAttending,   sub: `incl. ${plusOnes} plus-one${plusOnes !== 1 ? 's' : ''}`, color: '#6A1B9A', bg: '#F3E5F5' },
                   ].map(stat => (
                     <div key={stat.label} style={{ background: stat.bg, border: '1px solid #EDE8E0', borderRadius: '16px', padding: '20px' }}>
                       <p style={{ fontSize: '28px', fontWeight: '700', color: stat.color, lineHeight: 1 }}>{stat.value}</p>
@@ -123,7 +123,7 @@ export default async function AnalyticsPage({ params }: Props) {
 
                 {/* Response rate bar */}
                 <div style={{ background: 'white', border: '1px solid #EDE8E0', borderRadius: '20px', padding: '24px' }}>
-                  <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px', marginBottom: '16px' }}>RSVP breakdown</h2>
+                  <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px', marginBottom: '16px' }}>Respostas</h2>
                   <div style={{ display: 'flex', height: '20px', borderRadius: '99px', overflow: 'hidden', gap: '2px', marginBottom: '12px' }}>
                     {confirmed.length > 0 && (
                       <div style={{ flex: confirmed.length, background: '#4CAF50' }} title={`Confirmed: ${confirmed.length}`} />
@@ -138,15 +138,15 @@ export default async function AnalyticsPage({ params }: Props) {
                   <div style={{ display: 'flex', gap: '20px', fontSize: '12px', color: '#7A6652' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span style={{ width: '10px', height: '10px', borderRadius: '99px', background: '#4CAF50', display: 'inline-block' }} />
-                      Confirmed ({confirmed.length})
+                      Confirmados ({confirmed.length})
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span style={{ width: '10px', height: '10px', borderRadius: '99px', background: '#EF5350', display: 'inline-block' }} />
-                      Declined ({declined.length})
+                      Não vêm ({declined.length})
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span style={{ width: '10px', height: '10px', borderRadius: '99px', background: '#EDE8E0', display: 'inline-block' }} />
-                      Pending ({pending.length})
+                      Por responder ({pending.length})
                     </span>
                   </div>
                 </div>
@@ -154,7 +154,7 @@ export default async function AnalyticsPage({ params }: Props) {
                 {/* Timeline */}
                 {timeline.length > 0 && (
                   <div style={{ background: 'white', border: '1px solid #EDE8E0', borderRadius: '20px', padding: '24px' }}>
-                    <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px', marginBottom: '20px' }}>Response timeline (last 14 days)</h2>
+                    <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px', marginBottom: '20px' }}>Respostas por dia (últimos 14 dias)</h2>
                     <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px', height: '100px' }}>
                       {timeline.map(([day, count]) => (
                         <div key={day} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
@@ -177,9 +177,9 @@ export default async function AnalyticsPage({ params }: Props) {
 
                   {/* Dietary breakdown */}
                   <div style={{ background: 'white', border: '1px solid #EDE8E0', borderRadius: '20px', padding: '24px' }}>
-                    <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px', marginBottom: '16px' }}>Dietary restrictions</h2>
+                    <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px', marginBottom: '16px' }}>Restrições alimentares</h2>
                     {dietaryList.length === 0 ? (
-                      <p style={{ color: '#A08060', fontSize: '13px' }}>No dietary info collected yet.</p>
+                      <p style={{ color: '#A08060', fontSize: '13px' }}>Ainda sem restrições indicadas.</p>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         {dietaryList.map(([diet, count]) => (
@@ -199,18 +199,18 @@ export default async function AnalyticsPage({ params }: Props) {
 
                   {/* Plus ones */}
                   <div style={{ background: 'white', border: '1px solid #EDE8E0', borderRadius: '20px', padding: '24px' }}>
-                    <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px', marginBottom: '16px' }}>Plus ones</h2>
+                    <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px', marginBottom: '16px' }}>Acompanhantes</h2>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '13px', color: '#7A6652' }}>Guests with plus one</span>
+                        <span style={{ fontSize: '13px', color: '#7A6652' }}>Convidados com acompanhante</span>
                         <span style={{ fontSize: '16px', fontWeight: '700', color: '#2D2016' }}>{all.filter(g => g.plus_one).length}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '13px', color: '#7A6652' }}>Confirmed with plus one</span>
+                        <span style={{ fontSize: '13px', color: '#7A6652' }}>Confirmados com acompanhante</span>
                         <span style={{ fontSize: '16px', fontWeight: '700', color: '#2E7D32' }}>{plusOnes}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid #F5F0E8' }}>
-                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#2D2016' }}>Total heads attending</span>
+                        <span style={{ fontSize: '13px', fontWeight: '600', color: '#2D2016' }}>Total de pessoas confirmadas</span>
                         <span style={{ fontSize: '20px', fontWeight: '700', color: '#2D2016' }}>{totalAttending}</span>
                       </div>
                     </div>
@@ -218,7 +218,7 @@ export default async function AnalyticsPage({ params }: Props) {
                     {/* Plus one names */}
                     {confirmed.filter(g => g.plus_one_name).length > 0 && (
                       <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #F5F0E8' }}>
-                        <p style={{ fontSize: '11px', fontWeight: '600', color: '#A08060', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>Names submitted</p>
+                        <p style={{ fontSize: '11px', fontWeight: '600', color: '#A08060', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' }}>Nomes indicados</p>
                         {confirmed.filter(g => g.plus_one_name).map(g => (
                           <p key={g.id} style={{ fontSize: '13px', color: '#7A6652', marginBottom: '2px' }}>
                             {g.name} → <strong style={{ color: '#2D2016' }}>{g.plus_one_name}</strong>
@@ -232,11 +232,11 @@ export default async function AnalyticsPage({ params }: Props) {
                 {/* Guest list summary */}
                 <div style={{ background: 'white', border: '1px solid #EDE8E0', borderRadius: '20px', padding: '24px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                    <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px' }}>Still waiting on</h2>
+                    <h2 style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px' }}>Ainda sem resposta</h2>
                     <span style={{ color: '#A08060', fontSize: '13px' }}>{pending.length} pending</span>
                   </div>
                   {pending.length === 0 ? (
-                    <p style={{ color: '#A08060', fontSize: '13px' }}>🎉 All guests have responded!</p>
+                    <p style={{ color: '#A08060', fontSize: '13px' }}>Todos os convidados já responderam.</p>
                   ) : (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                       {pending.slice(0, 20).map(g => (
@@ -246,7 +246,7 @@ export default async function AnalyticsPage({ params }: Props) {
                       ))}
                       {pending.length > 20 && (
                         <span style={{ background: '#F5F0E8', borderRadius: '99px', padding: '4px 12px', fontSize: '12px', color: '#A08060' }}>
-                          +{pending.length - 20} more
+                          +{pending.length - 20} mais
                         </span>
                       )}
                     </div>

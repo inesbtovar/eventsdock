@@ -41,7 +41,7 @@ export default function SettingsPage() {
       .update({ name, date: date || null, location: location || null, description: description || null })
       .eq('id', eventId)
     if (error) toast.error(error.message)
-    else toast.success('Settings saved!')
+    else toast.success('Alterações guardadas')
     setSaving(false)
   }
 
@@ -50,7 +50,7 @@ export default function SettingsPage() {
     setDeleting(true)
     const { error } = await supabase.from('events').delete().eq('id', eventId)
     if (error) { toast.error(error.message); setDeleting(false); return }
-    toast.success('Event deleted')
+    toast.success('Evento apagado')
     router.push('/dashboard')
   }
 
@@ -58,7 +58,7 @@ export default function SettingsPage() {
     const newState = !event.is_published
     const { error } = await supabase.from('events').update({ is_published: newState }).eq('id', eventId)
     if (error) toast.error(error.message)
-    else { setEvent({ ...event, is_published: newState }); toast.success(newState ? 'Event published! 🎉' : 'Event unpublished') }
+    else { setEvent({ ...event, is_published: newState }); toast.success(newState ? 'Página publicada' : 'Página despublicada') }
   }
 
   const inputStyle: React.CSSProperties = {
@@ -88,7 +88,7 @@ export default function SettingsPage() {
             {event.name}
           </Link>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--border)" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>
-          <span style={{ color: 'var(--text-primary)', fontWeight: '600', fontSize: '14px' }}>Settings</span>
+          <span style={{ color: 'var(--text-primary)', fontWeight: '600', fontSize: '14px' }}>Definições</span>
         </div>
       </nav>
 
@@ -97,26 +97,26 @@ export default function SettingsPage() {
         {/* Event details */}
         <div className="glass animate-fade-up" style={{ borderRadius: '16px', padding: '28px' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: '700', color: 'var(--text-primary)', fontSize: '17px', marginBottom: '20px' }}>
-            Event details
+            Dados do evento
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-                Event name
+                Nome do evento
               </label>
               <input value={name} onChange={e => setName(e.target.value)} className="input-dark" style={{ borderRadius: '9px', padding: '10px 14px', fontSize: '14px' }} />
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-                  Date & time
+                  Data e hora
                 </label>
                 <input type="datetime-local" value={date} onChange={e => setDate(e.target.value)}
                   className="input-dark" style={{ borderRadius: '9px', padding: '10px 14px', fontSize: '14px', width: '100%', boxSizing: 'border-box' }} />
               </div>
               <div>
                 <label style={{ display: 'block', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-                  Location
+                  Local
                 </label>
                 <input value={location} onChange={e => setLocation(e.target.value)}
                   placeholder="Venue name or address" className="input-dark"
@@ -125,15 +125,15 @@ export default function SettingsPage() {
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '11px', fontWeight: '600', color: 'var(--text-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: '6px' }}>
-                Description
+                Descrição
               </label>
               <textarea value={description} onChange={e => setDescription(e.target.value)}
-                rows={3} placeholder="A message for your guests..."
+                rows={3} placeholder="Uma mensagem para os convidados..."
                 className="input-dark" style={{ borderRadius: '9px', padding: '10px 14px', fontSize: '14px', resize: 'none', width: '100%', boxSizing: 'border-box' }} />
             </div>
             <button onClick={handleSave} disabled={saving} className="btn-primary"
               style={{ padding: '11px', borderRadius: '9px', fontSize: '14px', opacity: saving ? 0.7 : 1 }}>
-              {saving ? 'Saving...' : 'Save changes'}
+              {saving ? 'A guardar...' : 'Guardar alterações'}
             </button>
           </div>
         </div>
@@ -143,12 +143,12 @@ export default function SettingsPage() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
             <div>
               <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: '700', color: 'var(--text-primary)', fontSize: '17px', marginBottom: '4px' }}>
-                Visibility
+                Página do evento
               </h2>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: '300' }}>
                 {event.is_published
-                  ? 'Your event is live. Guests can view it and RSVP.'
-                  : 'Your event is a draft. Only you can see it.'}
+                  ? 'A página está publicada: os convidados podem vê-la e confirmar presença.'
+                  : 'A página ainda não está publicada: só a equipa a vê.'}
               </p>
             </div>
             <button onClick={handleTogglePublish} style={{
@@ -157,7 +157,7 @@ export default function SettingsPage() {
               background: event.is_published ? 'rgba(255,255,255,0.08)' : 'linear-gradient(135deg, var(--teal), var(--green))',
               color: event.is_published ? 'var(--text-secondary)' : '#0B1628',
             }}>
-              {event.is_published ? 'Unpublish' : 'Publish event'}
+              {event.is_published ? 'Despublicar' : 'Publicar página'}
             </button>
           </div>
         </div>
@@ -165,14 +165,14 @@ export default function SettingsPage() {
         {/* Danger zone */}
         <div className="animate-fade-up-2" style={{ borderRadius: '16px', padding: '24px', border: '1px solid rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.04)' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: '700', color: '#f87171', fontSize: '17px', marginBottom: '6px' }}>
-            Danger zone
+            Zona de perigo
           </h2>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px', fontWeight: '300' }}>
-            Deleting this event removes all guests and data permanently. This cannot be undone.
+            Apagar o evento remove todos os convidados, mesas e dados. Não é possível desfazer.
           </p>
           {confirmDelete && (
             <p style={{ fontSize: '13px', color: '#f87171', fontWeight: '500', marginBottom: '12px', background: 'rgba(239,68,68,0.1)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(239,68,68,0.2)' }}>
-              ⚠️ Click again to confirm — this is permanent.
+              Clique outra vez para confirmar: é definitivo.
             </p>
           )}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -181,7 +181,7 @@ export default function SettingsPage() {
               padding: '9px 18px', borderRadius: '99px', fontSize: '13px', fontWeight: '600', cursor: 'pointer',
               opacity: deleting ? 0.6 : 1,
             }}>
-              {deleting ? 'Deleting...' : confirmDelete ? 'Yes, delete forever' : 'Delete event'}
+              {deleting ? 'A apagar...' : confirmDelete ? 'Sim, apagar o evento' : 'Apagar evento'}
             </button>
             {confirmDelete && (
               <button onClick={() => setConfirmDelete(false)} style={{ background: 'none', border: 'none', fontSize: '13px', color: 'var(--text-muted)', cursor: 'pointer' }}>

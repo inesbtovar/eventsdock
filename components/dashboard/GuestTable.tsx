@@ -25,10 +25,12 @@ type Props = {
 type Filter = 'all' | 'confirmed' | 'declined' | 'pending'
 
 const STATUS: Record<string, { bg: string; color: string; label: string }> = {
-  confirmed: { bg: '#E8F5E9', color: '#2E7D32', label: 'Confirmed' },
-  declined:  { bg: '#FFEBEE', color: '#C62828', label: 'Declined' },
-  pending:   { bg: '#FFF8E1', color: '#E65100', label: 'Pending' },
+  confirmed: { bg: '#E8F5E9', color: '#2E7D32', label: 'Confirmado' },
+  declined:  { bg: '#FFEBEE', color: '#C62828', label: 'Não vem' },
+  pending:   { bg: '#FFF8E1', color: '#E65100', label: 'Por responder' },
 }
+
+const FILTER_LABEL: Record<Filter, string> = { all: 'Todos', confirmed: 'Confirmados', declined: 'Não vêm', pending: 'Por responder' }
 
 // ── Reusable input style ──────────────────────────────────────────────
 const inputStyle: React.CSSProperties = {
@@ -69,13 +71,13 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
   function copyLink(token: string) {
     navigator.clipboard.writeText(rsvpLink(token))
     setCopied(token)
-    toast.success('Link copied!')
+    toast.success('Link copiado')
     setTimeout(() => setCopied(null), 2000)
   }
 
   function whatsappLink(guest: Guest) {
     const link = rsvpLink(guest.rsvp_token)
-    const msg = encodeURIComponent(`Hi ${guest.name}! You're invited. Please RSVP here: ${link}`)
+    const msg = encodeURIComponent(`Olá ${guest.name}! Está convidado(a). Confirme aqui a sua presença: ${link}`)
     const num = guest.phone?.replace(/\D/g, '') ?? ''
     return num ? `https://wa.me/${num}?text=${msg}` : `https://wa.me/?text=${msg}`
   }
@@ -110,10 +112,10 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
       const data = await res.json()
       if (data.error) throw new Error(data.error)
       setGuests(prev => prev.map(g => g.id === editing.id ? data.guest : g))
-      toast.success('Guest updated')
+      toast.success('Convidado atualizado')
       setEditing(null)
     } catch (err: any) {
-      toast.error(err.message || 'Failed to save')
+      toast.error(err.message || 'Não foi possível guardar')
     } finally {
       setSaving(false)
     }
@@ -128,10 +130,10 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
       const data = await res.json()
       if (data.error) throw new Error(data.error)
       setGuests(prev => prev.filter(g => g.id !== deleting.id))
-      toast.success(`${deleting.name} removed`)
+      toast.success(`${deleting.name} removido(a)`)
       setDeleting(null)
     } catch (err: any) {
-      toast.error(err.message || 'Failed to delete')
+      toast.error(err.message || 'Não foi possível remover')
     } finally {
       setDeleteLoading(false)
     }
@@ -161,10 +163,10 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
           </svg>
         </div>
         <p style={{ fontWeight: '600', color: '#2D2016', fontSize: '15px', marginBottom: '6px' }}>
-          No guests yet
+          Ainda não há convidados
         </p>
         <p style={{ color: '#A08060', fontSize: '13px' }}>
-          Add guests one by one or import from Excel
+          Adicione convidados um a um ou importe de um Excel
         </p>
       </div>
     )
@@ -182,7 +184,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
             color: filter === f ? 'white' : '#7A6652',
             transition: 'all 0.15s',
           }}>
-            {f.charAt(0).toUpperCase() + f.slice(1)}{' '}
+            {FILTER_LABEL[f]}{' '}
             <span style={{ opacity: 0.6 }}>({counts[f]})</span>
           </button>
         ))}
@@ -193,7 +195,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
           <thead>
             <tr style={{ borderBottom: '1px solid #F5F0E8' }}>
-              {['Guest', 'Contact', 'Status', 'Responded', 'Actions'].map(h => (
+              {['Convidado', 'Contacto', 'Estado', 'Respondeu', 'Ações'].map(h => (
                 <th key={h} style={{
                   padding: '10px 20px', textAlign: 'left', fontWeight: '500',
                   color: '#A08060', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.06em',
@@ -244,7 +246,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                   {/* Responded */}
                   <td style={{ padding: '14px 20px', color: '#B0A090', fontSize: '12px' }}>
                     {guest.responded_at
-                      ? new Date(guest.responded_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+                      ? new Date(guest.responded_at).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' })
                       : '—'}
                   </td>
 
@@ -256,7 +258,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         {guest.rsvp_status === 'pending' && (
                           <span style={{ fontSize: '11px', color: '#C47A3A', fontWeight: '500', marginRight: '2px' }}>
-                            Send invite:
+                            Enviar convite:
                           </span>
                         )}
 
@@ -271,7 +273,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
                               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                             </svg>
-                            Send via WhatsApp
+                            Enviar por WhatsApp
                           </a>
                         ) : (
                           /* No phone — copy link is the primary action */
@@ -287,7 +289,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                               ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
                               : <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                             }
-                            {copied === guest.rsvp_token ? 'Link copied!' : 'Copy invite link'}
+                            {copied === guest.rsvp_token ? 'Link copiado!' : 'Copiar link do convite'}
                           </button>
                         )}
 
@@ -300,12 +302,12 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                             fontSize: '12px', cursor: 'pointer',
                             display: 'flex', alignItems: 'center', gap: '4px',
                             transition: 'all 0.15s',
-                          }} title="Copy the RSVP link to send via any other app">
+                          }} title="Copiar o link de confirmação para enviar por outra app">
                             {copied === guest.rsvp_token
                               ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
                               : <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                             }
-                            {copied === guest.rsvp_token ? 'Copied!' : 'Copy link'}
+                            {copied === guest.rsvp_token ? 'Copiado!' : 'Copiar link'}
                           </button>
                         )}
                       </div>
@@ -317,7 +319,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                           padding: '3px 0', fontSize: '12px', cursor: 'pointer',
                           textDecoration: 'underline', textDecorationColor: '#D0C4B4',
                         }} className="hover:opacity-70 transition-opacity">
-                          Edit
+                          Editar
                         </button>
                         <span style={{ color: '#D0C4B4', fontSize: '12px' }}>·</span>
                         <button onClick={() => setDeleting(guest)} style={{
@@ -325,7 +327,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                           padding: '3px 0', fontSize: '12px', cursor: 'pointer',
                           textDecoration: 'underline', textDecorationColor: '#E0C4C4',
                         }} className="hover:opacity-70 transition-opacity">
-                          Remove
+                          Remover
                         </button>
                       </div>
 
@@ -352,7 +354,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
           }}>
             {/* Header */}
             <div style={{ padding: '20px 24px', borderBottom: '1px solid #F5F0E8', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <h3 style={{ fontWeight: '600', color: '#2D2016', fontSize: '16px', margin: 0 }}>Edit guest</h3>
+              <h3 style={{ fontWeight: '600', color: '#2D2016', fontSize: '16px', margin: 0 }}>Editar convidado</h3>
               <button onClick={() => setEditing(null)} style={{
                 background: '#F5F0E8', border: 'none', borderRadius: '99px',
                 width: '28px', height: '28px', cursor: 'pointer',
@@ -368,7 +370,7 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>
-                    Full name <span style={{ color: '#C47A3A' }}>*</span>
+                    Nome completo <span style={{ color: '#C47A3A' }}>*</span>
                   </label>
                   <input value={editName} onChange={e => setEditName(e.target.value)}
                     required autoFocus style={inputStyle}
@@ -380,12 +382,12 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                   <div>
                     <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>Email</label>
                     <input type="email" value={editEmail} onChange={e => setEditEmail(e.target.value)}
-                      placeholder="email@example.com" style={inputStyle}
+                      placeholder="email@exemplo.pt" style={inputStyle}
                       onFocus={e => e.target.style.borderColor = '#C47A3A'}
                       onBlur={e => e.target.style.borderColor = '#EDE8E0'} />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>Phone</label>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>Telefone</label>
                     <input type="tel" value={editPhone} onChange={e => setEditPhone(e.target.value)}
                       placeholder="912 345 678" style={inputStyle}
                       onFocus={e => e.target.style.borderColor = '#C47A3A'}
@@ -394,9 +396,9 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>Dietary restrictions</label>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#7A6652', marginBottom: '5px' }}>Restrições alimentares</label>
                   <input value={editDietary} onChange={e => setEditDietary(e.target.value)}
-                    placeholder="e.g. vegetarian, gluten-free..." style={inputStyle}
+                    placeholder="ex.: vegetariano, sem glúten..." style={inputStyle}
                     onFocus={e => e.target.style.borderColor = '#C47A3A'}
                     onBlur={e => e.target.style.borderColor = '#EDE8E0'} />
                 </div>
@@ -407,8 +409,8 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                   background: '#FDFAF6', border: '1px solid #EDE8E0', borderRadius: '10px', padding: '10px 14px',
                 }}>
                   <div>
-                    <p style={{ margin: 0, fontSize: '14px', fontWeight: '500', color: '#2D2016' }}>Plus one</p>
-                    <p style={{ margin: 0, fontSize: '12px', color: '#A08060' }}>Guest may bring a companion</p>
+                    <p style={{ margin: 0, fontSize: '14px', fontWeight: '500', color: '#2D2016' }}>Acompanhante</p>
+                    <p style={{ margin: 0, fontSize: '12px', color: '#A08060' }}>Pode trazer um acompanhante</p>
                   </div>
                   <button type="button" onClick={() => setEditPlus(!editPlus)} style={{
                     width: '40px', height: '22px', borderRadius: '99px', border: 'none',
@@ -431,14 +433,14 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
                   flex: 1, background: '#F5F0E8', color: '#7A6652',
                   border: 'none', padding: '11px', borderRadius: '99px', fontSize: '14px', cursor: 'pointer',
                 }}>
-                  Cancel
+                  Cancelar
                 </button>
                 <button type="submit" disabled={saving} style={{
                   flex: 2, background: '#2D2016', color: 'white',
                   border: 'none', padding: '11px', borderRadius: '99px',
                   fontSize: '14px', fontWeight: '500', cursor: 'pointer',
                 }} className="hover:opacity-80 transition-opacity disabled:opacity-50">
-                  {saving ? 'Saving...' : 'Save changes'}
+                  {saving ? 'A guardar...' : 'Guardar alterações'}
                 </button>
               </div>
             </form>
@@ -470,24 +472,24 @@ export default function GuestTable({ guests: initial, eventSlug, appUrl }: Props
               </svg>
             </div>
             <h3 style={{ fontWeight: '600', color: '#2D2016', fontSize: '16px', marginBottom: '8px' }}>
-              Remove {deleting.name}?
+              Remover {deleting.name}?
             </h3>
             <p style={{ color: '#A08060', fontSize: '14px', lineHeight: '1.5', marginBottom: '24px' }}>
-              This will permanently delete this guest and their RSVP link. This cannot be undone.
+              O convidado e o link de confirmação são apagados. Não é possível desfazer.
             </p>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button onClick={() => setDeleting(null)} style={{
                 flex: 1, background: '#F5F0E8', color: '#7A6652',
                 border: 'none', padding: '11px', borderRadius: '99px', fontSize: '14px', cursor: 'pointer',
               }}>
-                Cancel
+                Cancelar
               </button>
               <button onClick={confirmDelete} disabled={deleteLoading} style={{
                 flex: 1, background: '#C62828', color: 'white',
                 border: 'none', padding: '11px', borderRadius: '99px',
                 fontSize: '14px', fontWeight: '500', cursor: 'pointer',
               }} className="hover:opacity-80 transition-opacity disabled:opacity-50">
-                {deleteLoading ? 'Removing...' : 'Remove'}
+                {deleteLoading ? 'A remover...' : 'Remover'}
               </button>
             </div>
           </div>
