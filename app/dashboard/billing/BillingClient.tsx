@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import Link from 'next/link'
-import { PLAN_LIMITS, type Plan } from '@/lib/plans'
 
 const PLAN_INFO: Record<string, { label: string; price: string; color: string }> = {
   free:    { label: 'Gratuito', price: '0 €/mês',  color: 'var(--text-secondary)' },
@@ -12,23 +11,11 @@ const PLAN_INFO: Record<string, { label: string; price: string; color: string }>
   pro:     { label: 'Pro',      price: '19 €/mês', color: 'var(--green)' },
 }
 
-function featuresFor(plan: string): string[] {
-  const l = PLAN_LIMITS[plan as Plan] ?? PLAN_LIMITS.free
-  return [
-    l.events === Infinity ? 'Eventos ilimitados' : `Até ${l.events} eventos`,
-    l.guests === Infinity ? 'Convidados ilimitados' : `Até ${l.guests} convidados por evento`,
-    'Pedidos, propostas e calendário',
-    'Plano de mesas, menus e portal dos noivos',
-    ...(l.analytics ? ['Estatísticas dos eventos'] : []),
-    ...(l.customBranding ? ['Marca própria nas páginas dos eventos'] : []),
-  ]
-}
-
 const sectionTitle: React.CSSProperties = { color: 'var(--text-muted)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }
 
-type Props = { plan: string; email: string; isPayer: boolean; payerEmail: string | null; venueName: string }
+type Props = { plan: string; features: string[]; email: string; isPayer: boolean; payerEmail: string | null; venueName: string }
 
-export default function BillingClient({ plan, email, isPayer, payerEmail, venueName }: Props) {
+export default function BillingClient({ plan, features, email, isPayer, payerEmail, venueName }: Props) {
   const router = useRouter()
   const [portalLoading, setPortalLoading] = useState(false)
   const [portalError, setPortalError] = useState('')
@@ -82,7 +69,6 @@ export default function BillingClient({ plan, email, isPayer, payerEmail, venueN
   }
 
   const info = PLAN_INFO[plan] ?? PLAN_INFO.free
-  const features = featuresFor(plan)
 
   return (
     <main className="max-w-2xl mx-auto px-6 py-10" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

@@ -4,6 +4,19 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { getVenueForUser, getVenuePlan } from '@/lib/venue'
 import DashboardNav from '@/components/dashboard/DashboardNav'
 import BillingClient from './BillingClient'
+import { PLAN_LIMITS, type Plan } from '@/lib/plans'
+
+function featuresFor(plan: string): string[] {
+  const l = PLAN_LIMITS[plan as Plan] ?? PLAN_LIMITS.free
+  return [
+    l.events === Infinity ? 'Eventos ilimitados' : `Até ${l.events} eventos`,
+    l.guests === Infinity ? 'Convidados ilimitados' : `Até ${l.guests} convidados por evento`,
+    'Pedidos, propostas e calendário',
+    'Plano de mesas, menus e portal dos noivos',
+    ...(l.analytics ? ['Estatísticas dos eventos'] : []),
+    ...(l.customBranding ? ['Marca própria nas páginas dos eventos'] : []),
+  ]
+}
 
 export default async function BillingPage() {
   const supabase = await createClient()
@@ -25,7 +38,7 @@ export default async function BillingPage() {
   return (
     <div className="min-h-screen grid-bg" style={{ background: 'var(--navy)', fontFamily: 'var(--font-body)' }}>
       <DashboardNav email={user.email ?? ''} plan={plan} venueName={venue.name} />
-      <BillingClient plan={plan} email={user.email ?? ''} isPayer={isPayer} payerEmail={payerEmail} venueName={venue.name} />
+      <BillingClient plan={plan} features={featuresFor(plan)} email={user.email ?? ''} isPayer={isPayer} payerEmail={payerEmail} venueName={venue.name} />
     </div>
   )
 }

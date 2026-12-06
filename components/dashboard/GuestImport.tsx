@@ -247,7 +247,7 @@ export default function GuestImport({ eventId }: Props) {
   if (mode === 'idle') return (
     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
       <button onClick={() => setMode('add')} style={{
-        background: '#2D2016', color: 'white', border: 'none',
+        background: 'var(--teal)', color: '#0B1628', border: 'none',
         padding: '8px 16px', borderRadius: '99px', fontSize: '13px',
         fontWeight: '500', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px',
       }}>
@@ -259,7 +259,7 @@ export default function GuestImport({ eventId }: Props) {
       <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv"
         onChange={handleFile} className="hidden" id="guest-file-input" />
       <label htmlFor="guest-file-input" style={{
-        border: '1px solid #EDE8E0', background: 'white', color: '#7A6652',
+        border: '1px solid var(--border)', background: 'transparent', color: 'var(--text-secondary)',
         padding: '8px 16px', borderRadius: '99px', fontSize: '13px',
         cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px',
       }}>
