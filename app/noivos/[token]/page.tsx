@@ -1,4 +1,5 @@
 // app/noivos/[token]/page.tsx — portal dos noivos (link privado, sem conta)
+import { getAppUrl } from '@/lib/app-url'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/server'
@@ -47,7 +48,7 @@ export default async function CouplePortalPage({ params }: Props) {
   return (
     <CouplePortal
       token={token}
-      appUrl={process.env.NEXT_PUBLIC_APP_URL || ''}
+      appUrl={getAppUrl()}
       event={{ name: event.name, slug: event.slug, date: event.date, isPublished: event.is_published, coupleName: link.couple_name }}
       venue={venue ?? { name: '', email: null, phone: null, address: null, city: null }}
       proposal={proposal}

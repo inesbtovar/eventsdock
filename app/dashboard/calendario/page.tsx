@@ -69,7 +69,8 @@ export default async function CalendarPage({ searchParams }: Props) {
 
   const today = new Date()
   const todayStr = ymd(today.getFullYear(), today.getMonth() + 1, today.getDate())
-  const title = new Date(Date.UTC(y, mo - 1, 15)).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const rawTitle = new Date(Date.UTC(y, mo - 1, 15)).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const title = rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1) // "Junho de 2027", não "Junho De 2027"
   const maxPerDay = Math.max(1, venue.max_events_per_day ?? 1)
 
   const navBtn = { color: 'var(--text-secondary)', textDecoration: 'none', border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 12px', fontSize: '14px' } as const
@@ -79,7 +80,7 @@ export default async function CalendarPage({ searchParams }: Props) {
       <DashboardNav email={user.email ?? ''} plan={plan} venueName={venue.name} />
       <main className="max-w-6xl mx-auto px-6 py-10">
         <div className="flex flex-wrap items-center justify-between gap-4" style={{ marginBottom: '20px' }}>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.5px', textTransform: 'capitalize' }}>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '28px', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.5px' }}>
             {title}
           </h1>
           <div style={{ display: 'flex', gap: '8px' }}>

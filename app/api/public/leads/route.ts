@@ -1,4 +1,5 @@
 // app/api/public/leads/route.ts — formulário público de pedido de orçamento
+import { getAppUrl } from '@/lib/app-url'
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { rateLimit, getIP } from '@/lib/rate-limit'
@@ -59,7 +60,7 @@ export async function POST(request: NextRequest) {
     : null
 
   if (venue.email) {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin
+    const appUrl = getAppUrl(request.nextUrl.origin)
     const rows: [string, string | null][] = [
       ['Nome', name],
       ['Email', email],

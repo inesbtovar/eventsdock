@@ -97,7 +97,8 @@ export default function WebsitePage() {
     </div>
   )
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+  // Página de cliente: o próprio endereço serve tanto em produção como nos previews.
+  const appUrl = typeof window !== 'undefined' ? window.location.origin : ''
   const publicUrl = `${appUrl}/event/${event.slug}`
   const previewEvent = { ...event, template, template_config: config }
   const PreviewComponent = TEMPLATE_COMPONENTS[template] ?? TemplateElegant

@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
 
     if ((count ?? 0) >= limits.guests) {
       return NextResponse.json({
-        error: `You've reached the ${limits.guests}-guest limit on your current plan. Upgrade to add more.`,
+        error: `Chegou ao limite de ${limits.guests} convidados por evento do seu plano. Mude de plano em Faturação para adicionar mais.`,
         code: 'PLAN_LIMIT',
       }, { status: 403 })
     }

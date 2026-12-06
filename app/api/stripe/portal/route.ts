@@ -1,4 +1,5 @@
 // app/api/stripe/portal/route.ts
+import { getAppUrl } from '@/lib/app-url'
 import { NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
@@ -39,7 +40,7 @@ export async function POST() {
     return NextResponse.json({ error: 'No billing account found' }, { status: 400 })
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://your-app.vercel.app'
+  const appUrl = getAppUrl()
 
   const session = await stripe.billingPortal.sessions.create({
     customer: profile.stripe_customer_id,

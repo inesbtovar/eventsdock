@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     // Check guest import feature flag
     if (!limits.guestImport) {
       return NextResponse.json({
-        error: 'Guest import is not available on your current plan. Upgrade to Starter or Pro.',
+        error: 'A importação de convidados não está incluída no seu plano. Mude de plano em Faturação.',
         code: 'PLAN_LIMIT',
       }, { status: 403 })
     }
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
       if (wouldExceed) {
         const remaining = Math.max(0, limits.guests - currentCount)
         return NextResponse.json({
-          error: `This import would exceed your ${limits.guests}-guest limit. You can add ${remaining} more guest${remaining === 1 ? '' : 's'}. Upgrade to import more.`,
+          error: `Esta importação ultrapassa o limite de ${limits.guests} convidados por evento. Ainda pode adicionar ${remaining}. Mude de plano em Faturação para importar mais.`,
           code: 'PLAN_LIMIT',
         }, { status: 403 })
       }

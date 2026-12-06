@@ -1,4 +1,5 @@
 // app/api/venues/invites/route.ts — convidar membros da equipa (só o dono)
+import { getAppUrl } from '@/lib/app-url'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireVenue } from '@/lib/venue'
 import { rateLimit, getIP } from '@/lib/rate-limit'
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
 
   if (!invite) return NextResponse.json({ error: 'Não foi possível criar o convite.' }, { status: 500 })
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin
+  const appUrl = getAppUrl(request.nextUrl.origin)
   const link = `${appUrl}/convite/${invite.token}`
   const emailed = await sendInviteEmail(email, ctx.venue.name, link)
 

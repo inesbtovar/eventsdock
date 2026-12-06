@@ -93,7 +93,9 @@ export async function DELETE(request: NextRequest) {
   if (!ctx) return NextResponse.json({ error: 'Sem acesso.' }, { status: 401 })
   const id = request.nextUrl.searchParams.get('id')
   if (!id) return NextResponse.json({ error: 'Falta a proposta.' }, { status: 400 })
-  const { error } = await ctx.supabase.from('proposals').delete().eq('id', id).eq('venue_id', ctx.venue.id)
+  // Uma proposta aceite é o registo do acordo com o cliente: não se apaga.
+  const { error } = await ctx.supabase.from('proposals').delete()
+    .eq('id', id).eq('venue_id', ctx.venue.id).neq('status', 'aceite')
   if (error) return NextResponse.json({ error: 'Não foi possível apagar.' }, { status: 500 })
   return NextResponse.json({ success: true })
 }

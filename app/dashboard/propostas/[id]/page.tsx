@@ -1,4 +1,5 @@
 // app/dashboard/propostas/[id]/page.tsx — editor de proposta
+import { getAppUrl } from '@/lib/app-url'
 import { redirect, notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getVenueForUser, getVenuePlan } from '@/lib/venue'
@@ -32,7 +33,7 @@ export default async function ProposalPage({ params }: Props) {
           proposal={proposal}
           packages={(packages ?? []) as VenuePackage[]}
           depositPercent={venue.deposit_percent ?? 30}
-          appUrl={process.env.NEXT_PUBLIC_APP_URL || ''}
+          appUrl={getAppUrl()}
         />
       </main>
     </div>

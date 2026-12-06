@@ -194,7 +194,7 @@ export default function ProposalEditor({ proposal: p, packages, depositPercent, 
         </fieldset>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '18px' }}>
-          <button type="button" onClick={remove} style={{ ...ghostBtn, color: '#f87171', borderColor: 'rgba(239,68,68,0.3)' }}>Apagar</button>
+          {!locked && <button type="button" onClick={remove} style={{ ...ghostBtn, color: '#f87171', borderColor: 'rgba(239,68,68,0.3)' }}>Apagar</button>}
           {!locked && (
             <button type="submit" disabled={saving} className="btn-primary" style={{ padding: '10px 22px', borderRadius: '9px', fontSize: '14px', opacity: saving ? 0.6 : 1 }}>
               {saving ? 'A guardar...' : 'Guardar'}

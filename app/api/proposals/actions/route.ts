@@ -1,4 +1,5 @@
 // app/api/proposals/actions/route.ts — enviar proposta e marcar sinal pago
+import { getAppUrl } from '@/lib/app-url'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireVenue } from '@/lib/venue'
 import { sendEmail, escapeHtml } from '@/lib/email'
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
     .from('proposals').select('*').eq('id', id).eq('venue_id', ctx.venue.id).maybeSingle<Proposal>()
   if (!p) return NextResponse.json({ error: 'Proposta não encontrada.' }, { status: 404 })
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin
+  const appUrl = getAppUrl(request.nextUrl.origin)
   const link = `${appUrl}/proposta/${p.token}`
 
   if (action === 'send') {

@@ -1,11 +1,12 @@
 // app/api/events/portal/route.ts — o espaço cria, envia ou desativa o link do portal dos noivos
+import { getAppUrl } from '@/lib/app-url'
 import { NextRequest, NextResponse } from 'next/server'
 import { nanoid } from 'nanoid'
 import { requireVenueEvent } from '@/lib/event-tools-server'
 import { cleanText, cleanEmail } from '@/lib/leads'
 import { sendEmail, escapeHtml } from '@/lib/email'
 
-const appUrl = () => process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+const appUrl = () => getAppUrl()
 
 // { eventId, coupleName?, coupleEmail?, rotate?: boolean, send?: boolean }
 export async function POST(request: NextRequest) {

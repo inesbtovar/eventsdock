@@ -1,4 +1,5 @@
 // app/api/stripe/checkout/route.ts
+import { getAppUrl } from '@/lib/app-url'
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { createClient } from '@supabase/supabase-js'
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Plan not configured' }, { status: 500 })
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL!
+  const appUrl = getAppUrl(request.nextUrl.origin)
 
   const sessionParams: Stripe.Checkout.SessionCreateParams = {
     mode: 'subscription',

@@ -1,4 +1,5 @@
 // app/dashboard/[eventId]/page.tsx
+import { getAppUrl } from '@/lib/app-url'
 import { createClient } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import { getVenueForUser } from '@/lib/venue'
@@ -29,7 +30,7 @@ export default async function EventPage({ params }: Props) {
   const pending   = guests?.filter(g => g.rsvp_status === 'pending').length ?? 0
   const total     = guests?.length ?? 0
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+  const appUrl = getAppUrl()
 
   // Para pré-preencher o portal dos noivos com os dados do pedido de orçamento.
   const { data: lead } = await supabase

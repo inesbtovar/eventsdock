@@ -1,4 +1,5 @@
 // app/dashboard/equipa/page.tsx — equipa do espaço
+import { getAppUrl } from '@/lib/app-url'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getVenueForUser, getVenuePlan } from '@/lib/venue'
@@ -22,7 +23,7 @@ export default async function TeamPage() {
     ? await supabase.from('venue_invites').select('*').eq('venue_id', venue.id).is('accepted_at', null).order('created_at', { ascending: false })
     : { data: [] }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || ''
+  const appUrl = getAppUrl()
 
   return (
     <div className="min-h-screen grid-bg" style={{ background: 'var(--navy)', fontFamily: 'var(--font-body)' }}>

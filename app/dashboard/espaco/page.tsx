@@ -1,4 +1,5 @@
 // app/dashboard/espaco/page.tsx — perfil do espaço
+import { getAppUrl } from '@/lib/app-url'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getVenueForUser, getVenuePlan } from '@/lib/venue'
@@ -25,7 +26,7 @@ export default async function VenuePage() {
           Estes dados aparecem nas propostas e nas páginas dos eventos.
         </p>
         <VenueProfileForm venue={membership.venue} canEdit={membership.role === 'owner'} />
-        <EmbedCode slug={membership.venue.slug} appUrl={process.env.NEXT_PUBLIC_APP_URL || ''} />
+        <EmbedCode slug={membership.venue.slug} appUrl={getAppUrl()} />
       </main>
     </div>
   )
